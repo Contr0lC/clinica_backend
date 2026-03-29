@@ -1,0 +1,26 @@
+# Carpetas de build (todas las soluciones/proyectos)
+**/bin/
+**/obj/
+
+# Visual Studio
+.vs/
+*.user
+*.csproj.user
+
+# Logs
+**/Logs/
+
+# Archivos temporales / cache
+*.cache
+*.vsidx
+*.pdb
+
+# Configs locales
+appsettings.Development.json
+
+# Otros
+*.dll
+
+# Publish profiles de Visual Studio
+**/Properties/PublishProfiles/*.pubxml
+
