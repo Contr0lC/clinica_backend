@@ -2,7 +2,8 @@ namespace Infrastructure.Identity.Interfaces
 {
     public interface IUserAccessOperations
     {
-        (Guid Id, string Names, string Identification, IEnumerable<string> Roles) GetCurrentUser();
+        (long Id, string Names, string Identification, IEnumerable<string> Roles) GetCurrentUser();
+        
         T SetAudit<T>(T entity, AuditOperation operation);
     }
 

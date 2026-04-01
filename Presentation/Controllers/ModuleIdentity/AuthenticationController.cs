@@ -1,10 +1,7 @@
-﻿using MediatR;
-using Shared.Responses;
 using Microsoft.AspNetCore.Mvc;
-using Application.ModuleIdentity.Authentication.Commands.Login;
-using Application.ModuleIdentity.Authentication.Commands.ResetPassword;
-using Application.ModuleIdentity.Authentication.Commands.ChangePassword;
-using Application.ModuleIdentity.Authentication.Commands.ForgotPassword;
+using Application.Common.Responses;
+using Application.ModuleIdentity.Models;
+using Application.ModuleIdentity.Services;
 
 namespace Presentation.Controllers.ModuleIdentity
 {
@@ -12,38 +9,38 @@ namespace Presentation.Controllers.ModuleIdentity
     [ApiController]
     public class AuthenticationController : ControllerBase
     {
-        private readonly IMediator _mediator;
+        private readonly AuthenticationAppService _auth;
 
-        public AuthenticationController(IMediator mediator)
+        public AuthenticationController(AuthenticationAppService auth)
         {
-            _mediator = mediator;
+            _auth = auth;
         }
 
         [HttpPost("login")]
-        public async Task<ActionResult<ApiResult<string>>> Login([FromBody] LoginCommand command)
+        public async Task<ActionResult<ApiResult<string>>> Login([FromBody] LoginModel model)
         {
-            var response = await _mediator.Send(command);
+            var response = await _auth.LoginAsync(model);
             return Ok(response);
         }
 
         [HttpPost("forgot-password")]
-        public async Task<ActionResult<ApiResult<string>>> PutPassword([FromBody] ForgotPasswordCommand command)
+        public async Task<ActionResult<ApiResult<string>>> ForgotPassword([FromBody] ForgotPasswordModel model)
         {
-            var response = await _mediator.Send(command);
+            var response = await _auth.ForgotPasswordAsync(model);
             return Ok(response);
         }
 
         [HttpPost("reset-password")]
-        public async Task<ActionResult<ApiResult<string>>> PutPassword([FromBody] ResetPasswordCommand command)
+        public async Task<ActionResult<ApiResult>> ResetPassword([FromBody] ResetPasswordModel model)
         {
-            var response = await _mediator.Send(command);
+            var response = await _auth.ResetPasswordAsync(model);
             return Ok(response);
         }
 
         [HttpPost("change-password")]
-        public async Task<ActionResult<ApiResult>> ChangePassword([FromBody] ChangePasswordCommand command)
+        public async Task<ActionResult<ApiResult>> ChangePassword([FromBody] ChangePasswordModel model)
         {
-            var response = await _mediator.Send(command);
+            var response = await _auth.ChangePasswordAsync(model);
             return Ok(response);
         }
     }

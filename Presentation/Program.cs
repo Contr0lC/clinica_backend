@@ -1,6 +1,6 @@
 using Presentation.Extensions;
+using Presentation.Middleware;
 using Infrastructure.Data.Seed;
-using Infrastructure.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 

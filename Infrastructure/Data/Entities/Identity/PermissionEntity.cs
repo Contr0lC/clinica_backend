@@ -8,21 +8,22 @@ namespace Infrastructure.Data.Entities.Identity
     public class PermissionEntity : AuditableEntity
     {
         [Key]
-        public Guid Id { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
 
         [Required]
         [StringLength(255)]
-        public string? Code { get; set; }
+        public string? Codigo { get; set; }
 
         [Required]
         [StringLength(500)]
-        public string? Description { get; set; }
+        public string? Descripcion { get; set; }
 
         [Required]
-        public Guid ModulePermissionsId { get; set; }
+        public long ModuloPermisosId { get; set; }
 
-        public int? DisplayOrder { get; set; }
+        public int? OrdenVisualizacion { get; set; }
 
-        public virtual ModulePermissionsEntity? ModulePermissions { get; set; }
+        public virtual ModulePermissionsEntity? ModuloPermisos { get; set; }
     }
 }

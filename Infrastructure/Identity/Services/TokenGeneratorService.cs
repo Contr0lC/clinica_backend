@@ -1,8 +1,8 @@
-﻿using Infrastructure.Identity.Interfaces;
-using Microsoft.Extensions.Configuration;
+using System.Security.Claims;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
+using Infrastructure.Identity.Interfaces;
+using Microsoft.Extensions.Configuration;
 
 namespace Infrastructure.Identity.Services
 {
@@ -15,7 +15,7 @@ namespace Infrastructure.Identity.Services
             _configuration = configuration;
         }
 
-        public string GenerateToken(Guid id, string names, string[] roles, string identification)
+        public string GenerateToken(long id, string names, string[] roles, string identification)
         {
             var claims = new List<Claim>
             {

@@ -13,7 +13,7 @@ namespace Infrastructure.Identity.Services
             _httpContextAccessor = httpContextAccessor;
         }
 
-        public (Guid Id, string Names, string Identification, IEnumerable<string> Roles) GetCurrentUser()
+        public (long Id, string Names, string Identification, IEnumerable<string> Roles) GetCurrentUser()
         {
             var claims = _httpContextAccessor.HttpContext?.User?.Claims;
             var idClaim = claims?.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
@@ -21,9 +21,9 @@ namespace Infrastructure.Identity.Services
             var identificationClaim = claims?.FirstOrDefault(c => c.Type == "identification")?.Value ?? "";
             var roles = claims?.Where(c => c.Type == ClaimTypes.Role).Select(c => c.Value) ?? new List<string>();
 
-            if (!Guid.TryParse(idClaim, out var id))
+            if (!long.TryParse(idClaim, out var id))
             {
-                id = Guid.Empty;
+                id = 0;
             }
 
             return (id, namesClaim, identificationClaim, roles);
@@ -31,9 +31,8 @@ namespace Infrastructure.Identity.Services
 
         public T SetAudit<T>(T entity, AuditOperation operation)
         {
-            var (id, names, identification, roles) = GetCurrentUser();
+            var (_, names, _, _) = GetCurrentUser();
             var user = string.IsNullOrWhiteSpace(names) ? "SYSTEM" : names;
-            var ip = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString() ?? "::1";
             var now = DateTime.Now;
 
             var type = typeof(T);
@@ -41,22 +40,19 @@ namespace Infrastructure.Identity.Services
             switch (operation)
             {
                 case AuditOperation.Add:
-                    SetIfExists(type, entity, "CreateUser", user);
-                    SetIfExists(type, entity, "CreateDate", now);
-                    SetIfExists(type, entity, "CreateIp", ip);
+                    SetIfExists(type, entity, "UsuarioCreacion", user);
+                    SetIfExists(type, entity, "FechaHoraCreacion", now);
                     break;
 
                 case AuditOperation.Update:
-                    SetIfExists(type, entity, "UpdateUser", user);
-                    SetIfExists(type, entity, "UpdateDate", now);
-                    SetIfExists(type, entity, "UpdateIp", ip);
+                    SetIfExists(type, entity, "UsuarioActualizacion", user);
+                    SetIfExists(type, entity, "FechaHoraActualizacion", now);
                     break;
 
                 case AuditOperation.Delete:
-                    SetIfExists(type, entity, "DeleteUser", user);
-                    SetIfExists(type, entity, "DeleteDate", now);
-                    SetIfExists(type, entity, "DeleteIp", ip);
-                    SetIfExists(type, entity, "Active", false);
+                    SetIfExists(type, entity, "UsuarioEliminacion", user);
+                    SetIfExists(type, entity, "FechaHoraEliminacion", now);
+                    SetIfExists(type, entity, "Activo", false);
                     break;
             }
 

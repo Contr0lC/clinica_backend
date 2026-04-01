@@ -8,13 +8,14 @@ namespace Infrastructure.Data.Entities.Identity
     public class RoleEntity : AuditableEntity
     {
         [Key]
-        public Guid Id { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
 
         [Required]
         [StringLength(255)]
-        public string? Name { get; set; }
+        public string? Nombre { get; set; }
 
-        public virtual ICollection<UserEntity> Users { get; set; } = new List<UserEntity>();
-        public virtual ICollection<RolePermissionEntity> RolePermissions { get; set; } = new List<RolePermissionEntity>();
+        public virtual ICollection<UserEntity> Usuarios { get; set; } = new List<UserEntity>();
+        public virtual ICollection<RolePermissionEntity> PermisosRol { get; set; } = new List<RolePermissionEntity>();
     }
 }

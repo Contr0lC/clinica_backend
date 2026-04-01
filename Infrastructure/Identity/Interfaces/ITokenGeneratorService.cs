@@ -1,7 +1,7 @@
-﻿namespace Infrastructure.Identity.Interfaces
+namespace Infrastructure.Identity.Interfaces
 {
     public interface ITokenGeneratorService
     {
-        public string GenerateToken(Guid id, string names, string[] roles, string identification);
+        public string GenerateToken(long id, string names, string[] roles, string identification);
     }
 }

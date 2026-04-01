@@ -1,26 +1,18 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-
-using Domain.Shared.Queues;
-using Domain.Shared.Events;
-using Domain.Messaging.Repositories;
-using Domain.ModuleIdentity.Roles.Repositories;
-using Domain.ModuleIdentity.Users.Repositories;
-using Domain.ModuleIdentity.Authentication.Events;
-using Domain.ModuleIdentity.Authentication.Repositories;
-
-using Infrastructure.Export;
 using Infrastructure.Data.Seed;
-using Infrastructure.Data.Events;
 using Infrastructure.Data.Context;
+using Microsoft.EntityFrameworkCore;
 using Infrastructure.Identity.Services;
-using Infrastructure.Services.Builders;
 using Infrastructure.Identity.Interfaces;
-using Infrastructure.Data.Mappers.Identity;
-using Infrastructure.Data.Repositories.Queues;
+using Microsoft.Extensions.Configuration;
+using Infrastructure.Data.Interfaces.Identity;
+using Infrastructure.Data.Interfaces.Catalogo;
+using Infrastructure.Data.Interfaces.Proveedor;
+using Microsoft.Extensions.DependencyInjection;
+using Infrastructure.Data.Interfaces.Productos;
+using Infrastructure.Data.Repositories.Catalogo;
 using Infrastructure.Data.Repositories.Identity;
-using Infrastructure.Data.Repositories.Communication;
+using Infrastructure.Data.Repositories.Proveedor;
+using Infrastructure.Data.Repositories.Productos;
 
 namespace Infrastructure.DependencyInjection
 {
@@ -34,31 +26,16 @@ namespace Infrastructure.DependencyInjection
             services.AddScoped<ICryptoService, CryptoService>();
             services.AddScoped<ITokenGeneratorService, TokenGeneratorService>();
             services.AddScoped<IUserAccessOperations, UserAccessOperations>();
-            services.AddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
-            services.AddHostedService<QueuedHostedService>();
-            services.AddScoped<IUserAccessOperations, UserAccessOperations>();
 
-            // Comunication
-            services.AddScoped<IMessageSenderRepository, MessageSenderRepository>();
-            services.AddScoped<IEventPublisher<ForgotPasswordEvent>, ForgetPasswordEventPublisher>();
-
-            // Identity
             services.AddScoped<IAuthenticationRepository, AuthenticationRepository>();
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IUserRepository, UserRepository>();
-            services.AddScoped<AuthenticationMapperInfra>();
-            services.AddScoped<RoleMapperInfra>();
 
-            // Builder
-            services.AddScoped<ForgotPasswordEmailBuilder>();
+            services.AddScoped<IProveedorRepository, ProveedorRepository>();
+            services.AddScoped<ITipoRepository, TipoRepository>();
+            services.AddScoped<IProductoRepository, ProductoRepository>();
+            services.AddScoped<IProductoFichaRepository, ProductoFichaRepository>();
 
-            // Mapper
-            services.AddScoped<UserMapperInfra>();
-
-            // Export
-            services.AddScoped<IExcelExportService, ExcelExportService>();
-
-            // Seeder
             services.AddScoped<DatabaseSeeder>();
         }
     }

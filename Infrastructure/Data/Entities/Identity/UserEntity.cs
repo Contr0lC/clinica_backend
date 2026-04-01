@@ -1,4 +1,4 @@
-﻿using Infrastructure.Common;
+using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -7,11 +7,17 @@ namespace Infrastructure.Data.Entities.Identity
 {
     [Table("User", Schema = "SEG")]
     [Index(nameof(Identificacion))]
-    [Index(nameof(Email))]
+    [Index(nameof(CorreoElectronico), IsUnique = false)]
+    [Index(nameof(NombreUsuario), IsUnique = true)]
     public class UserEntity : AuditableEntity
     {
         [Key]
-        public Guid Id { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public long Id { get; set; }
+
+        [Required]
+        [StringLength(50)]
+        public string? NombreUsuario { get; set; }
 
         [Required]
         [StringLength(15)]
@@ -19,20 +25,20 @@ namespace Infrastructure.Data.Entities.Identity
 
         [Required]
         [StringLength(500)]
-        public string? FirstName { get; set; }
+        public string? Nombres { get; set; }
 
         [StringLength(500)]
-        public string? LastName { get; set; }
+        public string? Apellidos { get; set; }
 
         [Required]
         [StringLength(255)]
-        public string? Email { get; set; }
+        public string? CorreoElectronico { get; set; }
 
         [StringLength(500)]
-        public string? Phone { get; set; }
+        public string? Telefono { get; set; }
 
         [StringLength(1000)]
-        public string? PasswordHash { get; set; }
+        public string? HashContrasena { get; set; }
 
         public virtual ICollection<RoleEntity> Roles { get; set; } = new List<RoleEntity>();
     }

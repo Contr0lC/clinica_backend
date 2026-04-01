@@ -1,12 +1,9 @@
-using Domain.Shared.Enums;
-using Infrastructure.Export;
 using Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
-using Domain.ModuleIdentity.Roles.Enums;
-using Domain.ModuleIdentity.Roles.Models;
+using Infrastructure.Common.Exceptions;
 using Infrastructure.Identity.Interfaces;
-using Infrastructure.Data.Mappers.Identity;
-using Domain.ModuleIdentity.Roles.Repositories;
+using Infrastructure.Data.Entities.Identity;
+using Infrastructure.Data.Interfaces.Identity;
 
 namespace Infrastructure.Data.Repositories.Identity
 {
@@ -14,44 +11,39 @@ namespace Infrastructure.Data.Repositories.Identity
     {
         private readonly ApplicationDbContext _context;
         private readonly IUserAccessOperations _userAccess;
-        private readonly RoleMapperInfra _mapper;
-        private readonly IExcelExportService _excelExport;
 
         public RoleRepository(
             ApplicationDbContext context,
-            IUserAccessOperations userAccess,
-            IExcelExportService excelExport )
+            IUserAccessOperations userAccess)
         {
             _context = context;
             _userAccess = userAccess;
-            _mapper = new RoleMapperInfra();
-            _excelExport = excelExport;
         }
 
-        public async Task AddAsync(Role entity)
+        public async Task<RoleEntity> AddAsync(RoleEntity entity)
         {
-            var roleEntity = _mapper.ToEntityRole(entity);
-            _userAccess.SetAudit(roleEntity, AuditOperation.Add);
-            await _context.Roles.AddAsync(roleEntity);
+            _userAccess.SetAudit(entity, AuditOperation.Add);
+            await _context.Roles.AddAsync(entity);
             await _context.SaveChangesAsync();
+            return entity;
         }
-         
-        public async Task AssignPermissionsAsync(Guid roleId, IEnumerable<Guid> permissionIds)
+
+        public async Task AssignPermissionsAsync(long roleId, IEnumerable<long> permissionIds)
         {
             var role = await _context.Roles
-                .Include(r => r.RolePermissions)
+                .Include(r => r.PermisosRol)
                 .FirstOrDefaultAsync(r => r.Id == roleId);
 
             if (role == null) return;
 
             var idList = permissionIds.Distinct().ToList();
-            role.RolePermissions.Clear();
+            role.PermisosRol.Clear();
             foreach (var permissionId in idList)
             {
-                role.RolePermissions.Add(new Infrastructure.Data.Entities.Identity.RolePermissionEntity
+                role.PermisosRol.Add(new RolePermissionEntity
                 {
-                    RoleId = role.Id,
-                    PermissionId = permissionId
+                    RolId = role.Id,
+                    PermisoId = permissionId
                 });
             }
 
@@ -59,146 +51,100 @@ namespace Infrastructure.Data.Repositories.Identity
             await _context.SaveChangesAsync();
         }
 
-        public async Task<IEnumerable<ModulePermissions>> GetAllWithPermissionsAsync()
+        public async Task<IEnumerable<ModulePermissionsEntity>> GetAllWithPermissionsAsync()
         {
-            var entities = await _context.ModulePermissions
-                .Include(mp => mp.Permissions)
+            return await _context.ModulePermissions
+                .Include(mp => mp.Permisos)
                 .AsNoTracking()
-                .Where(r => r.Active)
+                .Where(r => r.Activo)
                 .ToListAsync();
-
-            return entities.Select(_mapper.ToDomainModule);
         }
 
-        public async Task DeleteAsync(Guid id)
+        public async Task DeleteAsync(long id)
         {
             var role = await _context.Roles.FirstOrDefaultAsync(r => r.Id == id);
             if (role is null) return;
 
             _userAccess.SetAudit(role, AuditOperation.Delete);
-            role.Active = false;
-
             await _context.SaveChangesAsync();
         }
 
-        public async Task DeleteRangeAsync(IEnumerable<Guid> ids)
+        public async Task<IEnumerable<RoleEntity>> GetAllAsync()
         {
-            var idList = ids.ToList();
-            if (idList.Count == 0) return;
-
-            var roles = await _context.Roles.Where(r => idList.Contains(r.Id)).ToListAsync();
-            foreach (var role in roles)
-            {
-                _userAccess.SetAudit(role, AuditOperation.Delete);
-                role.Active = false;
-            }
-            await _context.SaveChangesAsync();
-        }
-
-        public async Task<IEnumerable<Role>> GetAllAsync()
-        {
-            var entities = await _context.Roles
+            return await _context.Roles
                 .AsNoTracking()
-                .Where(r => r.Active)
+                .Where(r => r.Activo)
                 .ToListAsync();
-
-            return entities.Select(_mapper.ToDomainRole);
         }
 
-        public async Task<Role?> GetByIdAsync(Guid id)
+        public async Task<RoleEntity?> GetByIdAsync(long id)
         {
-            var entity = await _context.Roles
-                .Include(r => r.RolePermissions)
-                .ThenInclude(rp => rp.Permission)
+            return await _context.Roles
+                .Include(r => r.PermisosRol)
+                .ThenInclude(rp => rp.Permiso)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(r => r.Active && r.Id == id);
-
-            return entity == null ? null : _mapper.ToDomainRole(entity);
+                .FirstOrDefaultAsync(r => r.Activo && r.Id == id);
         }
 
-        public async Task<Role?> GetByNameAsync(string name)
+        public async Task<RoleEntity?> GetByNameAsync(string name)
         {
-            var entity = await _context.Roles
-                .Include(r => r.RolePermissions)
-                .ThenInclude(rp => rp.Permission)
+            return await _context.Roles
+                .Include(r => r.PermisosRol)
+                .ThenInclude(rp => rp.Permiso)
                 .AsNoTracking()
-                .FirstOrDefaultAsync(r => r.Active && r.Name == name);
-
-            return entity == null ? null : _mapper.ToDomainRole(entity);
+                .FirstOrDefaultAsync(r => r.Activo && r.Nombre == name);
         }
 
-        public async Task<IEnumerable<Permission>> GetRolePermissionsAsync(Guid roleId)
+        public async Task<IEnumerable<PermissionEntity>> GetRolePermissionsAsync(long roleId)
         {
             var role = await _context.Roles
-                .Where(r => r.Active && r.Id == roleId)
-                    .Include(r => r.RolePermissions)
-                        .ThenInclude(rp => rp.Permission)
+                .Where(r => r.Activo && r.Id == roleId)
+                .Include(r => r.PermisosRol)
+                .ThenInclude(rp => rp.Permiso)
                 .AsNoTracking()
                 .FirstOrDefaultAsync();
 
             if (role == null)
-                return Array.Empty<Permission>();
+                return Array.Empty<PermissionEntity>();
 
-            var permissions = role.RolePermissions
-                .Where(rp => rp.Permission != null)
-                .Select(rp => rp.Permission!)
-                .Select(p => Permission.Create(
-                    p.Id,
-                    Enum.Parse<PermissionEnum>(p.Code!),
-                    p.Description!))
+            return role.PermisosRol
+                .Where(rp => rp.Permiso != null)
+                .Select(rp => rp.Permiso!)
                 .ToList();
-
-            return permissions;
         }
 
-        public async Task<IEnumerable<Permission>> GetUserPermissionsAsync()
+        public async Task<IEnumerable<PermissionEntity>> GetUserPermissionsAsync()
         {
             var userInfo = _userAccess.GetCurrentUser();
 
             var roles = await _context.Roles
-                .Where(r => r.Active && userInfo.Roles.Contains(r.Name!))
-                .Include(r => r.RolePermissions)
-                .ThenInclude(rp => rp.Permission)
+                .Where(r => r.Activo && userInfo.Roles.Contains(r.Nombre!))
+                .Include(r => r.PermisosRol)
+                .ThenInclude(rp => rp.Permiso)
                 .AsNoTracking()
                 .ToListAsync();
 
-            var permissions = roles
-                .SelectMany(r => r.RolePermissions)
-                .Where(rp => rp.Permission != null)
-                .Select(rp => rp.Permission!)
-                .Distinct()
-                .Select(p => Permission.Create(
-                    p.Id,
-                    Enum.Parse<PermissionEnum>(p.Code!),
-                    p.Description!))
+            return roles
+                .SelectMany(r => r.PermisosRol)
+                .Where(rp => rp.Permiso != null)
+                .Select(rp => rp.Permiso!)
+                .GroupBy(p => p.Id)
+                .Select(g => g.First())
                 .ToList();
-
-            return permissions;
         }
 
-        public IQueryable<Role> Query()
-        {
-            return _context.Roles
-                .AsNoTracking()
-                .Where(r => r.Active)
-                .Select(r => _mapper.ToDomainRole(r));
-        }
-
-        public async Task UpdateAsync(Role entity)
+        public async Task<RoleEntity?> UpdateAsync(RoleEntity entity)
         {
             var existing = await _context.Roles.FindAsync(entity.Id);
 
-            if (existing != null)
-            {
-                existing.Name = entity.Name;
-                _userAccess.SetAudit(existing, AuditOperation.Update);
-                await _context.SaveChangesAsync();
-            }
+            if (existing == null)
+                return null;
+
+            existing.Nombre = entity.Nombre;
+            _userAccess.SetAudit(existing, AuditOperation.Update);
+            await _context.SaveChangesAsync();
+            return existing;
         }
 
-        public Task<byte[]> ExportAsync(IEnumerable<Guid> ids, ExportType exportType)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

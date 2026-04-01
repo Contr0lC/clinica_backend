@@ -1,7 +1,8 @@
-﻿using System.Reflection;
+using Application.ModuleCatalogo.Services;
+using Application.ModuleIdentity.Services;
+using Application.ModuleProductos.Services;
+using Application.ModuleProveedor.Services;
 using Microsoft.Extensions.DependencyInjection;
-using Application.ModuleIdentity.Authentication.Mappers;
-using Application.ModuleIdentity.Authentication.Validators;
 
 namespace Application.DependencyInjection
 {
@@ -9,11 +10,14 @@ namespace Application.DependencyInjection
     {
         public static void AddApplicationServices(this IServiceCollection services)
         {
-            services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
+            services.AddScoped<AuthenticationAppService>();
+            services.AddScoped<UserAppService>();
+            services.AddScoped<RoleAppService>();
 
-            // Autenticación
-            services.AddScoped<AuthenticationMapperApp>();
-            services.AddScoped<AuthenticationValidator>();
+            services.AddScoped<ProveedorAppService>();
+            services.AddScoped<CatalogoAppService>();
+            services.AddScoped<ProductoAppService>();
+            services.AddScoped<ProductoFichaAppService>();
         }
     }
 }
