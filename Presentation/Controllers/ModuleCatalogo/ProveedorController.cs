@@ -3,10 +3,10 @@ using Application.Common.Models;
 using Application.Common.Responses;
 using Infrastructure.Common.Requests;
 using Infrastructure.Common.Responses;
-using Application.ModuleProveedor.Models;
-using Application.ModuleProveedor.Services;
+using Application.ModuleCatalogo.Models;
+using Application.ModuleCatalogo.Services;
 
-namespace Presentation.Controllers.ModuleProveedor
+namespace Presentation.Controllers.ModuleCatalogo
 {
     [Route("api/[controller]")]
     [ApiController]
@@ -44,6 +44,12 @@ namespace Presentation.Controllers.ModuleProveedor
         }
 
         [HttpGet]
+        public async Task<ActionResult<ApiResult<List<ProveedorDto>>>> GetAll()
+        {
+            return Ok(await _proveedores.GetAllAsync());
+        }
+
+        [HttpGet("paged")]
         public async Task<ActionResult<ApiResult<PagedResult<ProveedorDto>>>> GetPaged([FromQuery] PagedRequest<TextSearchFilter> query)
         {
             return Ok(await _proveedores.GetPagedAsync(query));

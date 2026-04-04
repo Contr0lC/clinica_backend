@@ -6,9 +6,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Infrastructure.Data.Entities.Catalogo
 {
-    [Table("Tipo", Schema = "CAT")]
+    [Table("Categoria", Schema = "CAT")]
     [Index(nameof(Nombre))]
-    public class TipoEntity : AuditableEntity
+    public class CategoriaEntity : AuditableEntity
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]

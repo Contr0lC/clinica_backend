@@ -7,7 +7,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace Infrastructure.Data.Entities.Productos
 {
     [Table("Producto", Schema = "PROD")]
-    [Index(nameof(Nombre), nameof(TipoId))]
+    [Index(nameof(Nombre), nameof(CategoriaId))]
     public class ProductoEntity : AuditableEntity
     {
         [Key]
@@ -15,7 +15,7 @@ namespace Infrastructure.Data.Entities.Productos
         public long Id { get; set; }
 
         [Required]
-        public long TipoId { get; set; }
+        public long CategoriaId { get; set; }
 
         [Required]
         [StringLength(1000)]
@@ -24,7 +24,7 @@ namespace Infrastructure.Data.Entities.Productos
         [Column(TypeName = "text")]
         public string? Descripcion { get; set; }
 
-        public virtual TipoEntity Tipo { get; set; } = null!;
+        public virtual CategoriaEntity Categoria { get; set; } = null!;
         public virtual ICollection<ProductoFichaEntity> Fichas { get; set; } = new List<ProductoFichaEntity>();
     }
 }

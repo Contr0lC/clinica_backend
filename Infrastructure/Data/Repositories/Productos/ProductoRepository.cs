@@ -33,7 +33,7 @@ namespace Infrastructure.Data.Repositories.Productos
             if (existing == null)
                 return null;
 
-            existing.TipoId = entity.TipoId;
+            existing.CategoriaId = entity.CategoriaId;
             existing.Nombre = entity.Nombre;
             existing.Descripcion = entity.Descripcion;
 
@@ -56,7 +56,7 @@ namespace Infrastructure.Data.Repositories.Productos
         {
             return await _context.Productos
                 .AsNoTracking()
-                .Include(p => p.Tipo)
+                .Include(p => p.Categoria)
                 .FirstOrDefaultAsync(p => p.Id == id && p.Activo);
         }
 
@@ -64,17 +64,17 @@ namespace Infrastructure.Data.Repositories.Productos
         {
             return await _context.Productos
                 .AsNoTracking()
-                .Include(p => p.Tipo)
+                .Include(p => p.Categoria)
                 .Where(p => p.Activo)
                 .OrderBy(p => p.Nombre)
                 .ToListAsync();
         }
 
-        public async Task<bool> ExistsNombreEnTipoAsync(string nombre, long tipoId)
+        public async Task<bool> ExistsNombreEnCategoriaAsync(string nombre, long categoriaId)
         {
             var normalized = nombre.Trim().ToLowerInvariant();
             return await _context.Productos.AsNoTracking()
-                .AnyAsync(p => p.Activo && p.TipoId == tipoId && p.Nombre.ToLower() == normalized);
+                .AnyAsync(p => p.Activo && p.CategoriaId == categoriaId && p.Nombre.ToLower() == normalized);
         }
 
         public async Task<PagedResult<ProductoEntity>> GetPagedAsync(PagedRequest<string> request)
@@ -85,7 +85,7 @@ namespace Infrastructure.Data.Repositories.Productos
 
             var query = _context.Productos
                 .AsNoTracking()
-                .Include(p => p.Tipo)
+                .Include(p => p.Categoria)
                 .Where(p => p.Activo);
 
             if (!string.IsNullOrWhiteSpace(search))
@@ -96,7 +96,7 @@ namespace Infrastructure.Data.Repositories.Productos
                     (p.Descripcion != null && p.Descripcion.ToLower().Contains(term)));
             }
 
-            var ordered = query.OrderBy(p => p.Tipo!.Nombre).ThenBy(p => p.Nombre);
+            var ordered = query.OrderBy(p => p.Categoria!.Nombre).ThenBy(p => p.Nombre);
             var total = await ordered.CountAsync();
             var items = await ordered
                 .Skip((page - 1) * pageSize)

@@ -1,8 +1,8 @@
 using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
-using Infrastructure.Data.Entities.Proveedor;
 using System.ComponentModel.DataAnnotations.Schema;
+using Infrastructure.Data.Entities.Catalogo;
 
 namespace Infrastructure.Data.Entities.Productos
 {

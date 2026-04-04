@@ -38,15 +38,15 @@ namespace Infrastructure.Data.Seed
                 new SeedPermission(PermissionEnum.USUARIOS_ACCION_ELIMINAR, "Eliminar usuario", 5)
             ]);
 
-        public static readonly SeedModule TipoModule = new(
-            "Tipo",
-            "Catálogo: tipos",
+        public static readonly SeedModule CategoriaModule = new(
+            "Categoria",
+            "Catálogo: Categoria",
             [
-                new SeedPermission(PermissionEnum.TIPO_VER_PAGINA, "Ver página: Tipo", 1),
-                new SeedPermission(PermissionEnum.TIPO_VER_TABLA, "Tabla tipos", 2),
-                new SeedPermission(PermissionEnum.TIPO_ACCION_CREAR, "Crear tipo", 3),
-                new SeedPermission(PermissionEnum.TIPO_ACCION_ACTUALIZAR, "Actualizar tipo", 4),
-                new SeedPermission(PermissionEnum.TIPO_ACCION_ELIMINAR, "Eliminar tipo", 5)
+                new SeedPermission(PermissionEnum.CATEGORIA_VER_PAGINA, "Ver página: Categoria", 1),
+                new SeedPermission(PermissionEnum.CATEGORIA_VER_TABLA, "Tabla categorias", 2),
+                new SeedPermission(PermissionEnum.CATEGORIA_ACCION_CREAR, "Crear categoria", 3),
+                new SeedPermission(PermissionEnum.CATEGORIA_ACCION_ACTUALIZAR, "Actualizar categoria", 4),
+                new SeedPermission(PermissionEnum.CATEGORIA_ACCION_ELIMINAR, "Eliminar categoria", 5)
             ]);
 
         public static readonly SeedModule ProductosModule = new(
@@ -76,7 +76,7 @@ namespace Infrastructure.Data.Seed
             InicioModule,
             RolesModule,
             UsuariosModule,
-            TipoModule,
+            CategoriaModule,
             ProductosModule,
             ProveedoresModule
         ];

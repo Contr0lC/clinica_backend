@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using Infrastructure.Common.Requests;
 using Infrastructure.Common.Responses;
 using Infrastructure.Identity.Interfaces;
-using Infrastructure.Data.Entities.Proveedor;
-using Infrastructure.Data.Interfaces.Proveedor;
+using Infrastructure.Data.Entities.Catalogo;
+using Infrastructure.Data.Interfaces.Catalogo;
 
-namespace Infrastructure.Data.Repositories.Proveedor
+namespace Infrastructure.Data.Repositories.Catalogo
 {
     public class ProveedorRepository : IProveedorRepository
     {
@@ -85,9 +85,9 @@ namespace Infrastructure.Data.Repositories.Proveedor
                 var term = search.Trim().ToLowerInvariant();
                 query = query.Where(p =>
                     p.RazonSocial.ToLower().Contains(term) ||
-                    (p.Ruc != null && p.Ruc.ToLower().Contains(term)) ||
-                    (p.CorreoElectronico != null && p.CorreoElectronico.ToLower().Contains(term)) ||
-                    (p.PersonaResponsable != null && p.PersonaResponsable.ToLower().Contains(term)));
+                    p.Ruc != null && p.Ruc.ToLower().Contains(term) ||
+                    p.CorreoElectronico != null && p.CorreoElectronico.ToLower().Contains(term) ||
+                    p.PersonaResponsable != null && p.PersonaResponsable.ToLower().Contains(term));
             }
 
             var ordered = query.OrderBy(p => p.RazonSocial);

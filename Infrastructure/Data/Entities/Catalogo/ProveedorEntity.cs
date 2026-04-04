@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Infrastructure.Data.Entities.Proveedor
+namespace Infrastructure.Data.Entities.Catalogo
 {
     [Table("Proveedor", Schema = "CAT")]
     [Index(nameof(RazonSocial)), Index(nameof(Ruc))]

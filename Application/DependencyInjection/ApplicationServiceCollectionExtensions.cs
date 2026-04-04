@@ -1,7 +1,6 @@
 using Application.ModuleCatalogo.Services;
 using Application.ModuleIdentity.Services;
 using Application.ModuleProductos.Services;
-using Application.ModuleProveedor.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application.DependencyInjection
@@ -15,7 +14,7 @@ namespace Application.DependencyInjection
             services.AddScoped<RoleAppService>();
 
             services.AddScoped<ProveedorAppService>();
-            services.AddScoped<CatalogoAppService>();
+            services.AddScoped<CategoriaAppService>();
             services.AddScoped<ProductoAppService>();
             services.AddScoped<ProductoFichaAppService>();
         }

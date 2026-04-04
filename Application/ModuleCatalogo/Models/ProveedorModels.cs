@@ -1,4 +1,4 @@
-namespace Application.ModuleProveedor.Models
+namespace Application.ModuleCatalogo.Models
 {
     public class ProveedorDto
     {

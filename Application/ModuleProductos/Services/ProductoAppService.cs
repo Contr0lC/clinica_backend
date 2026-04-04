@@ -13,26 +13,26 @@ namespace Application.ModuleProductos.Services
     public class ProductoAppService
     {
         private readonly IProductoRepository _productoRepository;
-        private readonly ITipoRepository _tipoRepository;
+        private readonly ICategoriaRepository _categoriaRepository;
 
-        public ProductoAppService(IProductoRepository productoRepository, ITipoRepository tipoRepository)
+        public ProductoAppService(IProductoRepository productoRepository, ICategoriaRepository categoriaRepository)
         {
             _productoRepository = productoRepository;
-            _tipoRepository = tipoRepository;
+            _categoriaRepository = categoriaRepository;
         }
 
         public async Task<ApiResult> CreateAsync(CreateProductoModel request)
         {
-            if (await _tipoRepository.GetByIdAsync(request.TipoId) == null)
-                throw new NotFoundException("Tipo");
+            if (await _categoriaRepository.GetByIdAsync(request.CategoriaId) == null)
+                throw new NotFoundException("Categoria");
 
             var nombre = request.Nombre?.Trim() ?? "";
-            if (await _productoRepository.ExistsNombreEnTipoAsync(nombre, request.TipoId))
-                throw new UniqueConstraintViolationException("nombre de producto en este tipo");
+            if (await _productoRepository.ExistsNombreEnCategoriaAsync(nombre, request.CategoriaId))
+                throw new UniqueConstraintViolationException("nombre de producto en este categoria");
 
             var entity = new ProductoEntity
             {
-                TipoId = request.TipoId,
+                CategoriaId = request.CategoriaId,
                 Nombre = nombre,
                 Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim()
             };
@@ -72,19 +72,19 @@ namespace Application.ModuleProductos.Services
             var actual = await _productoRepository.GetByIdAsync(request.Id);
             if (actual == null)
                 throw new NotFoundException("Producto");
-            if (await _tipoRepository.GetByIdAsync(request.TipoId) == null)
-                throw new NotFoundException("Tipo");
+            if (await _categoriaRepository.GetByIdAsync(request.CategoriaId) == null)
+                throw new NotFoundException("Categoria");
 
             var nombre = request.Nombre?.Trim() ?? "";
-            var mismoNombreYTipo = actual.TipoId == request.TipoId
+            var mismoNombreYCategoria = actual.CategoriaId == request.CategoriaId
                 && string.Equals(actual.Nombre.Trim(), nombre, StringComparison.OrdinalIgnoreCase);
-            if (!mismoNombreYTipo && await _productoRepository.ExistsNombreEnTipoAsync(nombre, request.TipoId))
-                throw new UniqueConstraintViolationException("nombre de producto en este tipo");
+            if (!mismoNombreYCategoria && await _productoRepository.ExistsNombreEnCategoriaAsync(nombre, request.CategoriaId))
+                throw new UniqueConstraintViolationException("nombre de producto en esta categoria");
 
             var entity = new ProductoEntity
             {
                 Id = request.Id,
-                TipoId = request.TipoId,
+                CategoriaId = request.CategoriaId,
                 Nombre = nombre,
                 Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim()
             };
@@ -104,8 +104,8 @@ namespace Application.ModuleProductos.Services
             return new ProductoDto
             {
                 Id = p.Id,
-                TipoId = p.TipoId,
-                TipoNombre = p.Tipo?.Nombre ?? "",
+                CategoriaId = p.CategoriaId,
+                CategoriaNombre = p.Categoria?.Nombre ?? "",
                 Nombre = p.Nombre,
                 Descripcion = p.Descripcion
             };

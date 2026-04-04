@@ -6,7 +6,7 @@ using Infrastructure.Common.Exceptions;
 using Application.ModuleProductos.Models;
 using Infrastructure.Data.Entities.Productos;
 using Infrastructure.Data.Interfaces.Productos;
-using Infrastructure.Data.Interfaces.Proveedor;
+using Infrastructure.Data.Interfaces.Catalogo;
 
 namespace Application.ModuleProductos.Services
 {

@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Data.Entities.Identity;
 using Infrastructure.Data.Entities.Catalogo;
-using Infrastructure.Data.Entities.Proveedor;
 using Infrastructure.Data.Entities.Productos;
 
 namespace Infrastructure.Data.Context
@@ -26,7 +25,7 @@ namespace Infrastructure.Data.Context
         #endregion
 
         #region Catálogo
-        public DbSet<TipoEntity> Tipos { get; set; }
+        public DbSet<CategoriaEntity> Categorias { get; set; }
         #endregion
 
         #region Productos
@@ -78,7 +77,7 @@ namespace Infrastructure.Data.Context
                 .Property(e => e.Id)
                 .UseIdentityColumn();
 
-            modelBuilder.Entity<TipoEntity>()
+            modelBuilder.Entity<CategoriaEntity>()
                 .Property(e => e.Id)
                 .UseIdentityColumn();
 
@@ -87,9 +86,9 @@ namespace Infrastructure.Data.Context
                 .UseIdentityColumn();
 
             modelBuilder.Entity<ProductoEntity>()
-                .HasOne(p => p.Tipo)
+                .HasOne(p => p.Categoria)
                 .WithMany(t => t.Productos)
-                .HasForeignKey(p => p.TipoId)
+                .HasForeignKey(p => p.CategoriaId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<ProductoFichaEntity>()

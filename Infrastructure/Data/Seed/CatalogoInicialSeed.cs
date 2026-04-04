@@ -3,42 +3,41 @@ using Microsoft.EntityFrameworkCore;
 using Infrastructure.Identity.Interfaces;
 using Infrastructure.Data.Entities.Catalogo;
 using Infrastructure.Data.Entities.Productos;
-using Infrastructure.Data.Entities.Proveedor;
 
 namespace Infrastructure.Data.Seed
 {
     public static class CatalogoInicialSeed
     {
-        private const string TipoInsumos = "Insumos médicos";
-        private const string TipoLimpieza = "Limpieza y bodega";
+        private const string CategoriaInsumos = "Insumos médicos";
+        private const string CategoriaLimpieza = "Limpieza y bodega";
 
         public static async Task SeedAsync(ApplicationDbContext context, IUserAccessOperations userAccess)
         {
-            await SeedTiposSiVacioAsync(context, userAccess);
+            await SeedCategoriasSiVacioAsync(context, userAccess);
             await SeedProveedoresSiVacioAsync(context, userAccess);
             await SeedProductosSiVacioAsync(context, userAccess);
         }
 
-        private static async Task SeedTiposSiVacioAsync(ApplicationDbContext context, IUserAccessOperations userAccess)
+        private static async Task SeedCategoriasSiVacioAsync(ApplicationDbContext context, IUserAccessOperations userAccess)
         {
-            if (await context.Tipos.AnyAsync())
+            if (await context.Categorias.AnyAsync())
                 return;
 
-            var tipoInsumos = new TipoEntity
+            var categoriaInsumos = new CategoriaEntity
             {
-                Nombre = TipoInsumos,
+                Nombre = CategoriaInsumos,
                 Descripcion = "Insumos y material médico para procedimientos dermatológicos."
             };
-            userAccess.SetAudit(tipoInsumos, AuditOperation.Add);
+            userAccess.SetAudit(categoriaInsumos, AuditOperation.Add);
 
-            var tipoLimpieza = new TipoEntity
+            var categoriaLimpieza = new CategoriaEntity
             {
-                Nombre = TipoLimpieza,
+                Nombre = CategoriaLimpieza,
                 Descripcion = "Productos de aseo, desinfección y consumibles de bodega."
             };
-            userAccess.SetAudit(tipoLimpieza, AuditOperation.Add);
+            userAccess.SetAudit(categoriaLimpieza, AuditOperation.Add);
 
-            await context.Tipos.AddRangeAsync(tipoInsumos, tipoLimpieza);
+            await context.Categorias.AddRangeAsync(categoriaInsumos, categoriaLimpieza);
             await context.SaveChangesAsync();
         }
 
@@ -115,56 +114,56 @@ namespace Infrastructure.Data.Seed
             if (await context.Productos.AnyAsync())
                 return;
 
-            var tipos = await context.Tipos
+            var categorias = await context.Categorias
                 .AsNoTracking()
-                .Where(t => t.Nombre == TipoInsumos || t.Nombre == TipoLimpieza)
+                .Where(t => t.Nombre == CategoriaInsumos || t.Nombre == CategoriaLimpieza)
                 .ToListAsync();
 
-            if (tipos.Count == 0)
+            if (categorias.Count == 0)
                 return;
 
-            var idPorTipoNombre = tipos.ToDictionary(t => t.Nombre, t => t.Id);
+            var idPorCategoriaNombre = categorias.ToDictionary(t => t.Nombre, t => t.Id);
 
-            var filas = new (string TipoNombre, string Producto, string? Desc)[]
+            var filas = new (string CategoriaNombre, string Producto, string? Desc)[]
             {
-                (TipoInsumos, "Jeringa 1 ml", null),
-                (TipoInsumos, "Jeringa insulina", null),
-                (TipoInsumos, "Jeringa 3 cc", null),
-                (TipoInsumos, "Jeringa 5 cc", null),
-                (TipoInsumos, "Jeringa 10 cc", null),
-                (TipoInsumos, "Guante de examen", null),
-                (TipoInsumos, "Bata desechable", null),
-                (TipoInsumos, "Sábana azul desechable", null),
-                (TipoInsumos, "Gorro desechable", null),
-                (TipoInsumos, "Zapato desechable", null),
-                (TipoInsumos, "Lidocaína en spray", null),
-                (TipoInsumos, "Povidona iodada (Povidin)", null),
-                (TipoInsumos, "Frasco lidocaína 2%", null),
-                (TipoInsumos, "Frasco lidocaína con epinefrina", null),
-                (TipoInsumos, "Alcohol 70%", null),
-                (TipoInsumos, "Hilo de nylon para sutura", null),
-                (TipoInsumos, "Hoja de bisturí", null),
-                (TipoInsumos, "Aba lenguas (depresor)", null),
+                (CategoriaInsumos, "Jeringa 1 ml", null),
+                (CategoriaInsumos, "Jeringa insulina", null),
+                (CategoriaInsumos, "Jeringa 3 cc", null),
+                (CategoriaInsumos, "Jeringa 5 cc", null),
+                (CategoriaInsumos, "Jeringa 10 cc", null),
+                (CategoriaInsumos, "Guante de examen", null),
+                (CategoriaInsumos, "Bata desechable", null),
+                (CategoriaInsumos, "Sábana azul desechable", null),
+                (CategoriaInsumos, "Gorro desechable", null),
+                (CategoriaInsumos, "Zapato desechable", null),
+                (CategoriaInsumos, "Lidocaína en spray", null),
+                (CategoriaInsumos, "Povidona iodada (Povidin)", null),
+                (CategoriaInsumos, "Frasco lidocaína 2%", null),
+                (CategoriaInsumos, "Frasco lidocaína con epinefrina", null),
+                (CategoriaInsumos, "Alcohol 70%", null),
+                (CategoriaInsumos, "Hilo de nylon para sutura", null),
+                (CategoriaInsumos, "Hoja de bisturí", null),
+                (CategoriaInsumos, "Aba lenguas (depresor)", null),
 
-                (TipoLimpieza, "Jabón líquido", null),
-                (TipoLimpieza, "Desinfectante", null),
-                (TipoLimpieza, "Cloro", null),
-                (TipoLimpieza, "Amonio cuaternario", null),
-                (TipoLimpieza, "Papel higiénico", null),
-                (TipoLimpieza, "Rollo de sabanilla", null),
-                (TipoLimpieza, "Toalla de papel", null),
-                (TipoLimpieza, "Tacho de basura", null),
-                (TipoLimpieza, "Funda de basura", null)
+                (CategoriaLimpieza, "Jabón líquido", null),
+                (CategoriaLimpieza, "Desinfectante", null),
+                (CategoriaLimpieza, "Cloro", null),
+                (CategoriaLimpieza, "Amonio cuaternario", null),
+                (CategoriaLimpieza, "Papel higiénico", null),
+                (CategoriaLimpieza, "Rollo de sabanilla", null),
+                (CategoriaLimpieza, "Toalla de papel", null),
+                (CategoriaLimpieza, "Tacho de basura", null),
+                (CategoriaLimpieza, "Funda de basura", null)
             };
 
-            foreach (var (tipoNombre, producto, desc) in filas)
+            foreach (var (categoriaNombre, producto, desc) in filas)
             {
-                if (!idPorTipoNombre.TryGetValue(tipoNombre, out var tipoId))
+                if (!idPorCategoriaNombre.TryGetValue(categoriaNombre, out var categoriaId))
                     continue;
 
                 var entity = new ProductoEntity
                 {
-                    TipoId = tipoId,
+                    CategoriaId = categoriaId,
                     Nombre = producto,
                     Descripcion = desc
                 };

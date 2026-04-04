@@ -6,12 +6,10 @@ using Infrastructure.Identity.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Infrastructure.Data.Interfaces.Identity;
 using Infrastructure.Data.Interfaces.Catalogo;
-using Infrastructure.Data.Interfaces.Proveedor;
 using Microsoft.Extensions.DependencyInjection;
 using Infrastructure.Data.Interfaces.Productos;
 using Infrastructure.Data.Repositories.Catalogo;
 using Infrastructure.Data.Repositories.Identity;
-using Infrastructure.Data.Repositories.Proveedor;
 using Infrastructure.Data.Repositories.Productos;
 
 namespace Infrastructure.DependencyInjection
@@ -32,7 +30,7 @@ namespace Infrastructure.DependencyInjection
             services.AddScoped<IUserRepository, UserRepository>();
 
             services.AddScoped<IProveedorRepository, ProveedorRepository>();
-            services.AddScoped<ITipoRepository, TipoRepository>();
+            services.AddScoped<ICategoriaRepository, CategoriaRepository>();
             services.AddScoped<IProductoRepository, ProductoRepository>();
             services.AddScoped<IProductoFichaRepository, ProductoFichaRepository>();
 

@@ -3,11 +3,11 @@ using Application.Common.Responses;
 using Infrastructure.Common.Requests;
 using Infrastructure.Common.Responses;
 using Infrastructure.Common.Exceptions;
-using Application.ModuleProveedor.Models;
-using Infrastructure.Data.Entities.Proveedor;
-using Infrastructure.Data.Interfaces.Proveedor;
+using Application.ModuleCatalogo.Models;
+using Infrastructure.Data.Entities.Catalogo;
+using Infrastructure.Data.Interfaces.Catalogo;
 
-namespace Application.ModuleProveedor.Services
+namespace Application.ModuleCatalogo.Services
 {
     public class ProveedorAppService
     {
@@ -42,6 +42,13 @@ namespace Application.ModuleProveedor.Services
                 PageSize = page.PageSize
             };
             return new ApiResult<PagedResult<ProveedorDto>>(200, result, "Lista de proveedores");
+        }
+
+        public async Task<ApiResult<List<ProveedorDto>>> GetAllAsync()
+        {
+            var list = await _proveedorRepository.GetAllAsync();
+            var dtos = list.Select(MapToDto).ToList();
+            return new ApiResult<List<ProveedorDto>>(200, dtos, "Proveedores");
         }
 
         public async Task<ApiResult<ProveedorDto>> GetByIdAsync(long id)

@@ -9,6 +9,6 @@ namespace Infrastructure.Data.Interfaces.Productos
     {
         Task<PagedResult<ProductoEntity>> GetPagedAsync(PagedRequest<string> request);
 
-        Task<bool> ExistsNombreEnTipoAsync(string nombre, long tipoId);
+        Task<bool> ExistsNombreEnCategoriaAsync(string nombre, long categoriaId);
     }
 }

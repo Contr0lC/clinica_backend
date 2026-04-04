@@ -1,9 +1,8 @@
 using Infrastructure.Common.Requests;
-using Infrastructure.Data.Interfaces;
 using Infrastructure.Common.Responses;
-using Infrastructure.Data.Entities.Proveedor;
+using Infrastructure.Data.Entities.Catalogo;
 
-namespace Infrastructure.Data.Interfaces.Proveedor
+namespace Infrastructure.Data.Interfaces.Catalogo
 {
     public interface IProveedorRepository : IRepository<ProveedorEntity>
     {
