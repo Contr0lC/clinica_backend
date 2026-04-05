@@ -3,8 +3,8 @@ using Application.Common.Models;
 using Application.Common.Responses;
 using Infrastructure.Common.Requests;
 using Infrastructure.Common.Responses;
-using Application.ModuleProductos.Models;
-using Application.ModuleProductos.Services;
+using Application.ModuleCatalogo.Models;
+using Application.ModuleCatalogo.Services;
 
 namespace Presentation.Controllers.ModuleProductos
 {

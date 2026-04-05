@@ -2,7 +2,6 @@ using Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Identity.Interfaces;
 using Infrastructure.Data.Entities.Catalogo;
-using Infrastructure.Data.Entities.Productos;
 
 namespace Infrastructure.Data.Seed
 {
@@ -26,6 +25,7 @@ namespace Infrastructure.Data.Seed
             var categoriaInsumos = new CategoriaEntity
             {
                 Nombre = CategoriaInsumos,
+                Codigo = "IM",
                 Descripcion = "Insumos y material médico para procedimientos dermatológicos."
             };
             userAccess.SetAudit(categoriaInsumos, AuditOperation.Add);
@@ -33,6 +33,7 @@ namespace Infrastructure.Data.Seed
             var categoriaLimpieza = new CategoriaEntity
             {
                 Nombre = CategoriaLimpieza,
+                Codigo = "LB",
                 Descripcion = "Productos de aseo, desinfección y consumibles de bodega."
             };
             userAccess.SetAudit(categoriaLimpieza, AuditOperation.Add);
@@ -54,9 +55,7 @@ namespace Infrastructure.Data.Seed
                     Direccion = "Av. 6 de Diciembre N32-123 y Colón, Quito",
                     CorreoElectronico = "ventas@dmednorte.com.ec",
                     Telefono = "02-234-5600",
-                    PersonaResponsable = "Ing. María Fernanda López",
-                    Ruc = "1792012345001",
-                    Observaciones = "Insumos médicos y descartables."
+                    Ruc = "1792012345001"
                 },
                 new()
                 {
@@ -64,9 +63,7 @@ namespace Infrastructure.Data.Seed
                     Direccion = "Cdla. Kennedy Norte, Av. Francisco de Orellana, Guayaquil",
                     CorreoElectronico = "pedidos@insumospacifico.ec",
                     Telefono = "04-278-9100",
-                    PersonaResponsable = "Carlos Mendoza",
-                    Ruc = "0992876543001",
-                    Observaciones = "Jeringas, guantes y material de curación."
+                    Ruc = "0992876543001"
                 },
                 new()
                 {
@@ -74,9 +71,7 @@ namespace Infrastructure.Data.Seed
                     Direccion = "Av. Amazonas N37-29, Quito",
                     CorreoElectronico = "comercial@farmed.ec",
                     Telefono = "02-290-4455",
-                    PersonaResponsable = "Dra. Ana Rivadeneira",
-                    Ruc = "1791567890001",
-                    Observaciones = "Medicamentos tópicos y anestésicos locales."
+                    Ruc = "1791567890001"
                 },
                 new()
                 {
@@ -84,9 +79,7 @@ namespace Infrastructure.Data.Seed
                     Direccion = "Eloy Alfaro N52-180, Quito",
                     CorreoElectronico = "bodega@limpiezapec.ec",
                     Telefono = "02-333-7788",
-                    PersonaResponsable = "Roberto Salas",
-                    Ruc = "1793344556001",
-                    Observaciones = "Químicos, papel y artículos de aseo institucional."
+                    Ruc = "1793344556001"
                 },
                 new()
                 {
@@ -94,9 +87,7 @@ namespace Infrastructure.Data.Seed
                     Direccion = "Calle Bolívar 10-45, Cuenca",
                     CorreoElectronico = "info@sumandes.com",
                     Telefono = "07-284-1122",
-                    PersonaResponsable = "Paula Jaramillo",
-                    Ruc = "0198765432001",
-                    Observaciones = "Bisturí, hilos y material quirúrgico menor."
+                    Ruc = "0198765432001"
                 }
             };
 
@@ -126,34 +117,34 @@ namespace Infrastructure.Data.Seed
 
             var filas = new (string CategoriaNombre, string Producto, string? Desc)[]
             {
-                (CategoriaInsumos, "Jeringa 1 ml", null),
-                (CategoriaInsumos, "Jeringa insulina", null),
-                (CategoriaInsumos, "Jeringa 3 cc", null),
-                (CategoriaInsumos, "Jeringa 5 cc", null),
-                (CategoriaInsumos, "Jeringa 10 cc", null),
-                (CategoriaInsumos, "Guante de examen", null),
-                (CategoriaInsumos, "Bata desechable", null),
-                (CategoriaInsumos, "Sábana azul desechable", null),
-                (CategoriaInsumos, "Gorro desechable", null),
-                (CategoriaInsumos, "Zapato desechable", null),
-                (CategoriaInsumos, "Lidocaína en spray", null),
-                (CategoriaInsumos, "Povidona iodada (Povidin)", null),
-                (CategoriaInsumos, "Frasco lidocaína 2%", null),
-                (CategoriaInsumos, "Frasco lidocaína con epinefrina", null),
-                (CategoriaInsumos, "Alcohol 70%", null),
-                (CategoriaInsumos, "Hilo de nylon para sutura", null),
-                (CategoriaInsumos, "Hoja de bisturí", null),
-                (CategoriaInsumos, "Aba lenguas (depresor)", null),
+                (CategoriaInsumos, "Jeringa 1 ml", "Jeringa estéril de 1 ml"),
+                (CategoriaInsumos, "Jeringa insulina", "Jeringa calibrada para insulina"),
+                (CategoriaInsumos, "Jeringa 3 cc", "Jeringa estéril de 3 cc"),
+                (CategoriaInsumos, "Jeringa 5 cc", "Jeringa estéril de 5 cc"),
+                (CategoriaInsumos, "Jeringa 10 cc", "Jeringa estéril de 10 cc"),
+                (CategoriaInsumos, "Guante de examen", "Guantes de nitrilo desechables"),
+                (CategoriaInsumos, "Bata desechable", "Bata de protección desechable"),
+                (CategoriaInsumos, "Sábana azul desechable", "Sábana no tejido desechable"),
+                (CategoriaInsumos, "Gorro desechable", "Gorro médico desechable"),
+                (CategoriaInsumos, "Zapato desechable", "Cubrezapatos desechables"),
+                (CategoriaInsumos, "Lidocaína en spray", "Anestésico tópico en spray"),
+                (CategoriaInsumos, "Povidona iodada (Povidin)", "Antiséptico con povidona iodada"),
+                (CategoriaInsumos, "Frasco lidocaína 2%", "Anestésico local lidocaína 2%"),
+                (CategoriaInsumos, "Frasco lidocaína con epinefrina", "Anestésico con vasoconstricor"),
+                (CategoriaInsumos, "Alcohol 70%", "Alcohol antiséptico 70%"),
+                (CategoriaInsumos, "Hilo de nylon para sutura", "Hilo quirúrgico de nylon estéril"),
+                (CategoriaInsumos, "Hoja de bisturí", "Hoja de bisturí desechable estéril"),
+                (CategoriaInsumos, "Aba lenguas (depresor)", "Depresor lingual desechable"),
 
-                (CategoriaLimpieza, "Jabón líquido", null),
-                (CategoriaLimpieza, "Desinfectante", null),
-                (CategoriaLimpieza, "Cloro", null),
-                (CategoriaLimpieza, "Amonio cuaternario", null),
-                (CategoriaLimpieza, "Papel higiénico", null),
-                (CategoriaLimpieza, "Rollo de sabanilla", null),
-                (CategoriaLimpieza, "Toalla de papel", null),
-                (CategoriaLimpieza, "Tacho de basura", null),
-                (CategoriaLimpieza, "Funda de basura", null)
+                (CategoriaLimpieza, "Jabón líquido", "Jabón desinfectante"),
+                (CategoriaLimpieza, "Desinfectante", "Desinfectante de superficie"),
+                (CategoriaLimpieza, "Cloro", "Cloro para desinfección"),
+                (CategoriaLimpieza, "Amonio cuaternario", "Desinfectante de amplio espectro"),
+                (CategoriaLimpieza, "Papel higiénico", "Papel higiénico institucional"),
+                (CategoriaLimpieza, "Rollo de sabanilla", "Papel absorbente desechable"),
+                (CategoriaLimpieza, "Toalla de papel", "Toalla desechable para secado"),
+                (CategoriaLimpieza, "Tacho de basura", "Recipiente para residuos"),
+                (CategoriaLimpieza, "Funda de basura", "Funda plástica para residuos")
             };
 
             foreach (var (categoriaNombre, producto, desc) in filas)

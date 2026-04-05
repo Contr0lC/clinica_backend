@@ -1,12 +1,12 @@
 using Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
-using Infrastructure.Data.Entities.Catalogo;
 using System.ComponentModel.DataAnnotations;
+using Infrastructure.Data.Entities.Productos;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Infrastructure.Data.Entities.Productos
+namespace Infrastructure.Data.Entities.Catalogo
 {
-    [Table("Producto", Schema = "PROD")]
+    [Table("Producto", Schema = "CAT")]
     [Index(nameof(Nombre), nameof(CategoriaId))]
     public class ProductoEntity : AuditableEntity
     {

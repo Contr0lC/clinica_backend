@@ -44,9 +44,15 @@ namespace Presentation.Controllers.ModuleCatalogo
         }
 
         [HttpGet]
-        public async Task<ActionResult<ApiResult<PagedResult<CategoriaDto>>>> GetPaged()
+        public async Task<ActionResult<ApiResult<List<CategoriaDto>>>> GetAll()
         {
             return Ok(await _catalogo.GetCategoriasActivosAsync());
+        }
+
+        [HttpGet("paged")]
+        public async Task<ActionResult<ApiResult<PagedResult<CategoriaDto>>>> GetPaged([FromQuery] PagedRequest<TextSearchFilter> query)
+        {
+            return Ok(await _catalogo.GetPagedAsync(query));
         }
     }
 }

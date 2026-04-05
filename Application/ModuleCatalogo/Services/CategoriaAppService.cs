@@ -1,4 +1,7 @@
+using Application.Common.Models;
 using Application.Common.Responses;
+using Infrastructure.Common.Requests;
+using Infrastructure.Common.Responses;
 using Infrastructure.Common.Exceptions;
 using Application.ModuleCatalogo.Models;
 using Infrastructure.Data.Entities.Catalogo;
@@ -18,12 +21,24 @@ namespace Application.ModuleCatalogo.Services
         public async Task<ApiResult> CreateCategoriaAsync(CreateCategoriaModel request)
         {
             var nombre = request.Nombre?.Trim() ?? "";
+            var codigo = request.Codigo?.Trim() ?? "";
+            
+            if (string.IsNullOrWhiteSpace(nombre))
+                throw new EmptyFieldException("Nombre");
+            
+            if (string.IsNullOrWhiteSpace(codigo))
+                throw new EmptyFieldException("Código");
+            
             if (await _repository.ExistsNombreAsync(nombre, null))
                 throw new UniqueConstraintViolationException("nombre");
+
+            if (await _repository.ExistsCodigoAsync(codigo, null))
+                throw new UniqueConstraintViolationException("codigo");
 
             var entity = new CategoriaEntity
             {
                 Nombre = nombre,
+                Codigo = codigo,
                 Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim()
             };
 
@@ -37,13 +52,25 @@ namespace Application.ModuleCatalogo.Services
                 throw new NotFoundException("Categoria");
 
             var nombre = request.Nombre?.Trim() ?? "";
+            var codigo = request.Codigo?.Trim() ?? "";
+            
+            if (string.IsNullOrWhiteSpace(nombre))
+                throw new EmptyFieldException("Nombre");
+            
+            if (string.IsNullOrWhiteSpace(codigo))
+                throw new EmptyFieldException("Código");
+            
             if (await _repository.ExistsNombreAsync(nombre, request.Id))
                 throw new UniqueConstraintViolationException("nombre");
+
+            if (await _repository.ExistsCodigoAsync(codigo, request.Id))
+                throw new UniqueConstraintViolationException("codigo");
 
             var entity = new CategoriaEntity
             {
                 Id = request.Id,
                 Nombre = nombre,
+                Codigo = codigo,
                 Descripcion = string.IsNullOrWhiteSpace(request.Descripcion) ? null : request.Descripcion.Trim()
             };
             if (await _repository.UpdateAsync(entity) == null)
@@ -76,9 +103,36 @@ namespace Application.ModuleCatalogo.Services
             return new ApiResult<List<CategoriaDto>>(200, dtos, "Categorias");
         }
 
+        public async Task<ApiResult<PagedResult<CategoriaDto>>> GetPagedAsync(PagedRequest<TextSearchFilter> request)
+        {
+            var repoRequest = new PagedRequest<string>
+            {
+                Page = request.Page,
+                PageSize = request.PageSize,
+                Filter = request.Filter?.Search?.Trim()
+            };
+
+            var page = await _repository.GetPagedAsync(repoRequest);
+            var result = new PagedResult<CategoriaDto>
+            {
+                Items = page.Items.Select(MapCategoriaDto).ToList(),
+                Total = page.Total,
+                Page = page.Page,
+                PageSize = page.PageSize
+            };
+
+            return new ApiResult<PagedResult<CategoriaDto>>(200, result, "Categorias paginadas");
+        }
+
         private static CategoriaDto MapCategoriaDto(CategoriaEntity t)
         {
-            return new CategoriaDto { Id = t.Id, Nombre = t.Nombre, Descripcion = t.Descripcion };
+            return new CategoriaDto 
+            { 
+                Id = t.Id, 
+                Nombre = t.Nombre, 
+                Codigo = t.Codigo,
+                Descripcion = t.Descripcion 
+            };
         }
     }
 }

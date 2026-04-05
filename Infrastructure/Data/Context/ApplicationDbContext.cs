@@ -20,17 +20,16 @@ namespace Infrastructure.Data.Context
         public DbSet<RolePermissionEntity> RolePermissions { get; set; }
         #endregion
 
-        #region Proveedor
-        public DbSet<ProveedorEntity> Proveedores { get; set; }
-        #endregion
-
         #region Catálogo
         public DbSet<CategoriaEntity> Categorias { get; set; }
+        public DbSet<ProveedorEntity> Proveedores { get; set; }
+        public DbSet<ProductoEntity> Productos { get; set; }
         #endregion
 
         #region Productos
-        public DbSet<ProductoEntity> Productos { get; set; }
         public DbSet<ProductoFichaEntity> ProductoFichas { get; set; }
+        public DbSet<ProductoFichaLoteEntity> ProductoFichaLotes { get; set; }
+        public DbSet<ProductoFichaTrackingEntity> ProductoFichaTrackings { get; set; }
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -106,6 +105,36 @@ namespace Infrastructure.Data.Context
                 .WithMany()
                 .HasForeignKey(f => f.ProveedorId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<ProductoFichaLoteEntity>()
+                .Property(e => e.Id)
+                .UseIdentityColumn();
+
+            modelBuilder.Entity<ProductoFichaLoteEntity>()
+                .HasOne(l => l.ProductoFicha)
+                .WithMany(f => f.Lotes)
+                .HasForeignKey(l => l.ProductoFichaId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ProductoFichaTrackingEntity>()
+                .Property(e => e.Operacion)
+                .HasConversion<string>();
+
+            modelBuilder.Entity<ProductoFichaTrackingEntity>()
+                .Property(e => e.Id)
+                .UseIdentityColumn();
+
+            modelBuilder.Entity<ProductoFichaTrackingEntity>()
+                .HasOne(t => t.ProductoFicha)
+                .WithMany(f => f.Trackings)
+                .HasForeignKey(t => t.ProductoFichaId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<ProductoFichaTrackingEntity>()
+                .HasOne(t => t.ProductoFichaLote)
+                .WithMany(l => l.Trackings)
+                .HasForeignKey(t => t.ProductoFichaLoteId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }

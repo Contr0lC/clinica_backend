@@ -33,6 +33,11 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
                     b.Property<string>("Descripcion")
                         .HasColumnType("text");
 
@@ -62,9 +67,61 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Codigo");
+
                     b.HasIndex("Nombre");
 
                     b.ToTable("Categoria", "CAT");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Catalogo.ProductoEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("CategoriaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("FechaHoraActualizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHoraCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("UsuarioActualizacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioCreacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioEliminacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("Nombre", "CategoriaId");
+
+                    b.ToTable("Producto", "CAT");
                 });
 
             modelBuilder.Entity("Infrastructure.Data.Entities.Catalogo.ProveedorEntity", b =>
@@ -95,14 +152,6 @@ namespace Infrastructure.Migrations
 
                     b.Property<DateTime?>("FechaHoraEliminacion")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Observaciones")
-                        .HasColumnType("text");
-
-                    b.Property<string>("PersonaResponsable")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("RazonSocial")
                         .IsRequired()
@@ -409,56 +458,6 @@ namespace Infrastructure.Migrations
                     b.ToTable("User", "SEG");
                 });
 
-            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoEntity", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
-
-                    b.Property<bool>("Activo")
-                        .HasColumnType("bit");
-
-                    b.Property<long>("CategoriaId")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Descripcion")
-                        .HasColumnType("text");
-
-                    b.Property<DateTime?>("FechaHoraActualizacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime>("FechaHoraCreacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaHoraEliminacion")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("Nombre")
-                        .IsRequired()
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<string>("UsuarioActualizacion")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UsuarioCreacion")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("UsuarioEliminacion")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CategoriaId");
-
-                    b.HasIndex("Nombre", "CategoriaId");
-
-                    b.ToTable("Producto", "PROD");
-                });
-
             modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -470,12 +469,13 @@ namespace Infrastructure.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");
 
-                    b.Property<int>("Cantidad")
+                    b.Property<int>("CantidadTotal")
                         .HasColumnType("int");
 
                     b.Property<string>("Codigo")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<decimal>("CostoUnitario")
                         .HasColumnType("decimal(18,4)");
@@ -488,14 +488,6 @@ namespace Infrastructure.Migrations
 
                     b.Property<DateTime?>("FechaHoraEliminacion")
                         .HasColumnType("datetime2");
-
-                    b.Property<DateTime?>("FechaVencimiento")
-                        .IsRequired()
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("NumeroLote")
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Observaciones")
                         .HasColumnType("text");
@@ -518,11 +510,150 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
                     b.HasIndex("ProductoId");
 
                     b.HasIndex("ProveedorId");
 
                     b.ToTable("ProductoFicha", "PROD");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaLoteEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CantidadActual")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CantidadInicial")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("CostoUnitario")
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<DateTime?>("FechaHoraActualizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHoraCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaVencimiento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NumeroLote")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("text");
+
+                    b.Property<long>("ProductoFichaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UsuarioActualizacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioCreacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioEliminacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NumeroLote");
+
+                    b.HasIndex("ProductoFichaId");
+
+                    b.ToTable("ProductoFichaLote", "PROD");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaTrackingEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CantidadAnterior")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CantidadNueva")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FechaHoraActualizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHoraCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaOperacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notas")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Operacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("ProductoFichaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("ProductoFichaLoteId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UsuarioActualizacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioCreacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioEliminacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("UsuarioId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UsuarioNombre")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FechaOperacion");
+
+                    b.HasIndex("ProductoFichaId");
+
+                    b.HasIndex("ProductoFichaLoteId");
+
+                    b.ToTable("ProductoFichaTracking", "PROD");
                 });
 
             modelBuilder.Entity("RoleEntityUserEntity", b =>
@@ -538,6 +669,17 @@ namespace Infrastructure.Migrations
                     b.HasIndex("UsuariosId");
 
                     b.ToTable("RoleEntityUserEntity", "SEG");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Catalogo.ProductoEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Data.Entities.Catalogo.CategoriaEntity", "Categoria")
+                        .WithMany("Productos")
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("Infrastructure.Data.Entities.Identity.PermissionEntity", b =>
@@ -570,20 +712,9 @@ namespace Infrastructure.Migrations
                     b.Navigation("Rol");
                 });
 
-            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoEntity", b =>
-                {
-                    b.HasOne("Infrastructure.Data.Entities.Catalogo.CategoriaEntity", "Categoria")
-                        .WithMany("Productos")
-                        .HasForeignKey("CategoriaId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Categoria");
-                });
-
             modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", b =>
                 {
-                    b.HasOne("Infrastructure.Data.Entities.Productos.ProductoEntity", "Producto")
+                    b.HasOne("Infrastructure.Data.Entities.Catalogo.ProductoEntity", "Producto")
                         .WithMany("Fichas")
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -598,6 +729,35 @@ namespace Infrastructure.Migrations
                     b.Navigation("Producto");
 
                     b.Navigation("Proveedor");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaLoteEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", "ProductoFicha")
+                        .WithMany("Lotes")
+                        .HasForeignKey("ProductoFichaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductoFicha");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaTrackingEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", "ProductoFicha")
+                        .WithMany("Trackings")
+                        .HasForeignKey("ProductoFichaId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("Infrastructure.Data.Entities.Productos.ProductoFichaLoteEntity", "ProductoFichaLote")
+                        .WithMany("Trackings")
+                        .HasForeignKey("ProductoFichaLoteId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ProductoFicha");
+
+                    b.Navigation("ProductoFichaLote");
                 });
 
             modelBuilder.Entity("RoleEntityUserEntity", b =>
@@ -620,6 +780,11 @@ namespace Infrastructure.Migrations
                     b.Navigation("Productos");
                 });
 
+            modelBuilder.Entity("Infrastructure.Data.Entities.Catalogo.ProductoEntity", b =>
+                {
+                    b.Navigation("Fichas");
+                });
+
             modelBuilder.Entity("Infrastructure.Data.Entities.Identity.ModulePermissionsEntity", b =>
                 {
                     b.Navigation("Permisos");
@@ -630,9 +795,16 @@ namespace Infrastructure.Migrations
                     b.Navigation("PermisosRol");
                 });
 
-            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoEntity", b =>
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", b =>
                 {
-                    b.Navigation("Fichas");
+                    b.Navigation("Lotes");
+
+                    b.Navigation("Trackings");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaLoteEntity", b =>
+                {
+                    b.Navigation("Trackings");
                 });
 #pragma warning restore 612, 618
         }

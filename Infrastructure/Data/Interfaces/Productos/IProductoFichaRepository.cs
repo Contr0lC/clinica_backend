@@ -4,10 +4,10 @@ using Infrastructure.Data.Entities.Productos;
 
 namespace Infrastructure.Data.Interfaces.Productos
 {
-    public interface IProductoFichaRepository
+    public interface IProductoFichaRepository : IRepository<ProductoFichaEntity>
     {
-        Task<ProductoFichaEntity> AddAsync(ProductoFichaEntity entity);
-
         Task<PagedResult<ProductoFichaEntity>> GetPagedAsync(PagedRequest<string> request);
+        Task<ProductoFichaEntity?> GetByCodigoAsync(string codigo);
+        Task<int> GetNextSequentialAsync(string codigoCategoria);
     }
 }

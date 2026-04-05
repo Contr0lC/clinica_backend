@@ -28,12 +28,5 @@ namespace Infrastructure.Data.Entities.Catalogo
 
         [StringLength(50)]
         public string? Telefono { get; set; }
-
-        [Required]
-        [StringLength(300)]
-        public string? PersonaResponsable { get; set; }
-
-        [Column(TypeName = "text")]
-        public string? Observaciones { get; set; }
     }
 }

@@ -3,12 +3,11 @@ using Application.Common.Responses;
 using Infrastructure.Common.Requests;
 using Infrastructure.Common.Responses;
 using Infrastructure.Common.Exceptions;
-using Application.ModuleProductos.Models;
-using Infrastructure.Data.Entities.Productos;
+using Application.ModuleCatalogo.Models;
 using Infrastructure.Data.Interfaces.Catalogo;
-using Infrastructure.Data.Interfaces.Productos;
+using Infrastructure.Data.Entities.Catalogo;
 
-namespace Application.ModuleProductos.Services
+namespace Application.ModuleCatalogo.Services
 {
     public class ProductoAppService
     {

@@ -37,9 +37,7 @@ namespace Infrastructure.Data.Repositories.Catalogo
             existing.Direccion = entity.Direccion;
             existing.CorreoElectronico = entity.CorreoElectronico;
             existing.Telefono = entity.Telefono;
-            existing.PersonaResponsable = entity.PersonaResponsable;
             existing.Ruc = entity.Ruc;
-            existing.Observaciones = entity.Observaciones;
 
             _userAccess.SetAudit(existing, AuditOperation.Update);
             await _context.SaveChangesAsync();
@@ -86,8 +84,7 @@ namespace Infrastructure.Data.Repositories.Catalogo
                 query = query.Where(p =>
                     p.RazonSocial.ToLower().Contains(term) ||
                     p.Ruc != null && p.Ruc.ToLower().Contains(term) ||
-                    p.CorreoElectronico != null && p.CorreoElectronico.ToLower().Contains(term) ||
-                    p.PersonaResponsable != null && p.PersonaResponsable.ToLower().Contains(term));
+                    p.CorreoElectronico != null && p.CorreoElectronico.ToLower().Contains(term));
             }
 
             var ordered = query.OrderBy(p => p.RazonSocial);

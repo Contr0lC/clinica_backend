@@ -1,5 +1,7 @@
 using Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
+using Infrastructure.Common.Requests;
+using Infrastructure.Common.Responses;
 using Infrastructure.Identity.Interfaces;
 using Infrastructure.Data.Entities.Catalogo;
 using Infrastructure.Data.Interfaces.Catalogo;
@@ -32,6 +34,7 @@ namespace Infrastructure.Data.Repositories.Catalogo
                 return null;
 
             existing.Nombre = entity.Nombre;
+            existing.Codigo = entity.Codigo;
             existing.Descripcion = entity.Descripcion;
 
             _userAccess.SetAudit(existing, AuditOperation.Update);
@@ -75,6 +78,52 @@ namespace Infrastructure.Data.Repositories.Catalogo
                 query = query.Where(t => t.Id != ex);
 
             return await query.AnyAsync();
+        }
+
+        public async Task<bool> ExistsCodigoAsync(string codigo, long? excludeCategoriaId)
+        {
+            var normalized = codigo.Trim().ToUpperInvariant();
+            var query = _context.Categorias.AsNoTracking()
+                .Where(t => t.Activo && t.Codigo.ToUpper() == normalized);
+
+            if (excludeCategoriaId is long ex)
+                query = query.Where(t => t.Id != ex);
+
+            return await query.AnyAsync();
+        }
+
+        public async Task<PagedResult<CategoriaEntity>> GetPagedAsync(PagedRequest<string> request)
+        {
+            var page = request.Page < 1 ? 1 : request.Page;
+            var pageSize = request.PageSize < 1 ? 10 : request.PageSize;
+            var search = request.Filter;
+
+            var query = _context.Categorias
+                .AsNoTracking()
+                .Where(t => t.Activo);
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
+                query = query.Where(t =>
+                    EF.Functions.Like(t.Nombre, $"%{term}%") ||
+                    (t.Descripcion != null && EF.Functions.Like(t.Descripcion, $"%{term}%")));
+            }
+
+            var ordered = query.OrderBy(t => t.Nombre);
+            var total = await ordered.CountAsync();
+            var items = await ordered
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return new PagedResult<CategoriaEntity>
+            {
+                Items = items,
+                Total = total,
+                Page = page,
+                PageSize = pageSize
+            };
         }
     }
 }

@@ -20,6 +20,11 @@ namespace Application.ModuleCatalogo.Services
 
         public async Task<ApiResult> CreateAsync(CreateProveedorModel request)
         {
+            if (string.IsNullOrWhiteSpace(request.RazonSocial))
+                throw new NotFoundException("Razón social");
+            if (string.IsNullOrWhiteSpace(request.CorreoElectronico))
+                throw new NotFoundException("Correo electrónico");
+            
             var entity = MapToEntity(request);
             await _proveedorRepository.AddAsync(entity);
             return new ApiResult(201, "Proveedor creado correctamente.");
@@ -87,9 +92,7 @@ namespace Application.ModuleCatalogo.Services
                 Direccion = string.IsNullOrWhiteSpace(m.Direccion) ? null : m.Direccion.Trim(),
                 CorreoElectronico = string.IsNullOrWhiteSpace(m.CorreoElectronico) ? null : m.CorreoElectronico.Trim(),
                 Telefono = string.IsNullOrWhiteSpace(m.Telefono) ? null : m.Telefono.Trim(),
-                PersonaResponsable = string.IsNullOrWhiteSpace(m.PersonaResponsable) ? null : m.PersonaResponsable.Trim(),
-                Ruc = string.IsNullOrWhiteSpace(m.Ruc) ? null : m.Ruc.Trim(),
-                Observaciones = string.IsNullOrWhiteSpace(m.Observaciones) ? null : m.Observaciones.Trim()
+                Ruc = string.IsNullOrWhiteSpace(m.Ruc) ? null : m.Ruc.Trim()
             };
         }
 
@@ -102,9 +105,7 @@ namespace Application.ModuleCatalogo.Services
                 Direccion = p.Direccion,
                 CorreoElectronico = p.CorreoElectronico,
                 Telefono = p.Telefono,
-                PersonaResponsable = p.PersonaResponsable,
-                Ruc = p.Ruc,
-                Observaciones = p.Observaciones
+                Ruc = p.Ruc
             };
         }
     }

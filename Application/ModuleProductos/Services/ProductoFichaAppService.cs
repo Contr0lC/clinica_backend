@@ -4,6 +4,7 @@ using Infrastructure.Common.Requests;
 using Infrastructure.Common.Responses;
 using Infrastructure.Common.Exceptions;
 using Application.ModuleProductos.Models;
+using Infrastructure.Identity.Interfaces;
 using Infrastructure.Data.Entities.Productos;
 using Infrastructure.Data.Interfaces.Productos;
 using Infrastructure.Data.Interfaces.Catalogo;
@@ -15,36 +16,88 @@ namespace Application.ModuleProductos.Services
         private readonly IProductoFichaRepository _fichaRepository;
         private readonly IProductoRepository _productoRepository;
         private readonly IProveedorRepository _proveedorRepository;
+        private readonly ICategoriaRepository _categoriaRepository;
+        private readonly IUserAccessOperations _userAccess;
 
         public ProductoFichaAppService(
             IProductoFichaRepository fichaRepository,
             IProductoRepository productoRepository,
-            IProveedorRepository proveedorRepository)
+            IProveedorRepository proveedorRepository,
+            ICategoriaRepository categoriaRepository,
+            IUserAccessOperations userAccess)
         {
             _fichaRepository = fichaRepository;
             _productoRepository = productoRepository;
             _proveedorRepository = proveedorRepository;
+            _categoriaRepository = categoriaRepository;
+            _userAccess = userAccess;
         }
 
-        public async Task<ApiResult> CreateAsync(CreateProductoFichaModel request)
+        public async Task<ApiResult<GetNextSequentialModel>> GetNextSequentialAsync(long categoriaId)
         {
-            if (await _productoRepository.GetByIdAsync(request.ProductoId) == null)
+            var categoria = await _categoriaRepository.GetByIdAsync(categoriaId);
+            if (categoria == null)
+                throw new NotFoundException("Categoría");
+
+            var anna = DateTime.Now.Year.ToString().Substring(2);
+            var secuencial = await _fichaRepository.GetNextSequentialAsync(categoria.Codigo + anna);
+            
+            return new ApiResult<GetNextSequentialModel>(200, new GetNextSequentialModel { Secuencial = secuencial }, "Próximo secuencial");
+        }
+
+        public async Task<ApiResult<ProductoFichaDto>> CreateAsync(CreateProductoFichaModel request)
+        {
+            var producto = await _productoRepository.GetByIdAsync(request.ProductoId);
+            if (producto == null)
                 throw new NotFoundException("Producto");
-            if (await _proveedorRepository.GetByIdAsync(request.ProveedorId) == null)
+
+            var categoria = await _categoriaRepository.GetByIdAsync(producto.CategoriaId);
+            if (categoria == null)
+                throw new NotFoundException("Categoría");
+
+            var proveedor = await _proveedorRepository.GetByIdAsync(request.ProveedorId);
+            if (proveedor == null)
                 throw new NotFoundException("Proveedor");
 
-            var entity = new ProductoFichaEntity
+            var anna = DateTime.Now.Year.ToString().Substring(2);
+            var secuencial = await _fichaRepository.GetNextSequentialAsync(categoria.Codigo + anna);
+            var codigo = $"{categoria.Codigo}{anna}{secuencial:D6}";
+
+            var ficha = new ProductoFichaEntity
             {
+                Codigo = codigo,
                 ProductoId = request.ProductoId,
                 ProveedorId = request.ProveedorId,
                 CostoUnitario = request.CostoUnitario,
-                Cantidad = request.Cantidad,
-                NumeroLote = string.IsNullOrWhiteSpace(request.NumeroLote) ? null : request.NumeroLote.Trim(),
+                CantidadTotal = request.Cantidad,
+                Observaciones = string.IsNullOrWhiteSpace(request.Observaciones) ? null : request.Observaciones.Trim(),
+                Lotes = new List<ProductoFichaLoteEntity>()
+            };
+
+            var lote = new ProductoFichaLoteEntity
+            {
+                NumeroLote = request.NumeroLote.Trim(),
+                CantidadInicial = request.Cantidad,
+                CantidadActual = request.Cantidad,
                 FechaVencimiento = request.FechaVencimiento,
+                CostoUnitario = request.CostoUnitario,
                 Observaciones = string.IsNullOrWhiteSpace(request.Observaciones) ? null : request.Observaciones.Trim()
             };
-            await _fichaRepository.AddAsync(entity);
-            return new ApiResult(201, "Ficha de producto registrada correctamente.");
+            ficha.Lotes.Add(lote);
+
+            _userAccess.SetAudit(ficha, AuditOperation.Add);
+            await _fichaRepository.AddAsync(ficha);
+            
+            return new ApiResult<ProductoFichaDto>(201, MapToDto(ficha), "Ficha de producto creada");
+        }
+
+        public async Task<ApiResult<ProductoFichaDto>> GetByIdAsync(long id)
+        {
+            var ficha = await _fichaRepository.GetByIdAsync(id);
+            if (ficha == null)
+                throw new NotFoundException("Ficha de producto");
+
+            return new ApiResult<ProductoFichaDto>(200, MapToDto(ficha), "Ficha encontrada");
         }
 
         public async Task<ApiResult<PagedResult<ProductoFichaDto>>> GetPagedAsync(PagedRequest<TextSearchFilter> request)
@@ -63,24 +116,57 @@ namespace Application.ModuleProductos.Services
                 Page = page.Page,
                 PageSize = page.PageSize
             };
-            return new ApiResult<PagedResult<ProductoFichaDto>>(200, result, "Lista de fichas de producto");
+            return new ApiResult<PagedResult<ProductoFichaDto>>(200, result, "Fichas de producto");
         }
 
-        private static ProductoFichaDto MapToDto(ProductoFichaEntity f)
+        public async Task<ApiResult> UpdateAsync(UpdateProductoFichaModel request)
+        {
+            var ficha = await _fichaRepository.GetByIdAsync(request.Id);
+            if (ficha == null)
+                throw new NotFoundException("Ficha de producto");
+
+            ficha.CostoUnitario = request.CostoUnitario;
+            ficha.Observaciones = string.IsNullOrWhiteSpace(request.Observaciones) ? null : request.Observaciones.Trim();
+
+            await _fichaRepository.UpdateAsync(ficha);
+            return new ApiResult(200, "Ficha actualizada");
+        }
+
+        public async Task<ApiResult> DeleteAsync(long id)
+        {
+            var ficha = await _fichaRepository.GetByIdAsync(id);
+            if (ficha == null)
+                throw new NotFoundException("Ficha de producto");
+
+            await _fichaRepository.DeleteAsync(id);
+            return new ApiResult(200, "Ficha eliminada");
+        }
+
+        private static ProductoFichaDto MapToDto(ProductoFichaEntity ficha)
         {
             return new ProductoFichaDto
             {
-                Id = f.Id,
-                Codigo = f.Codigo,
-                ProductoId = f.ProductoId,
-                ProductoNombre = f.Producto?.Nombre ?? "",
-                ProveedorId = f.ProveedorId,
-                ProveedorNombre = f.Proveedor?.RazonSocial ?? "",
-                CostoUnitario = f.CostoUnitario,
-                Cantidad = f.Cantidad,
-                NumeroLote = f.NumeroLote,
-                FechaVencimiento = f.FechaVencimiento,
-                Observaciones = f.Observaciones
+                Id = ficha.Id,
+                Codigo = ficha.Codigo,
+                ProductoId = ficha.ProductoId,
+                ProductoNombre = ficha.Producto?.Nombre ?? "",
+                ProveedorId = ficha.ProveedorId,
+                ProveedorRazonSocial = ficha.Proveedor?.RazonSocial ?? "",
+                CostoUnitario = ficha.CostoUnitario,
+                CantidadTotal = ficha.CantidadTotal,
+                Observaciones = ficha.Observaciones,
+                FechaHoraCreacion = ficha.FechaHoraCreacion,
+                Lotes = ficha.Lotes.Select(l => new ProductoFichaLoteDto
+                {
+                    Id = l.Id,
+                    NumeroLote = l.NumeroLote,
+                    CantidadActual = l.CantidadActual,
+                    CantidadInicial = l.CantidadInicial,
+                    FechaVencimiento = l.FechaVencimiento,
+                    CostoUnitario = l.CostoUnitario,
+                    Observaciones = l.Observaciones,
+                    FechaHoraCreacion = l.FechaHoraCreacion
+                }).ToList()
             };
         }
     }

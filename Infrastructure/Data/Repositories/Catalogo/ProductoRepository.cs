@@ -3,10 +3,10 @@ using Microsoft.EntityFrameworkCore;
 using Infrastructure.Common.Requests;
 using Infrastructure.Common.Responses;
 using Infrastructure.Identity.Interfaces;
-using Infrastructure.Data.Entities.Productos;
-using Infrastructure.Data.Interfaces.Productos;
+using Infrastructure.Data.Entities.Catalogo;
+using Infrastructure.Data.Interfaces.Catalogo;
 
-namespace Infrastructure.Data.Repositories.Productos
+namespace Infrastructure.Data.Repositories.Catalogo
 {
     public class ProductoRepository : IProductoRepository
     {
@@ -93,7 +93,7 @@ namespace Infrastructure.Data.Repositories.Productos
                 var term = search.Trim().ToLowerInvariant();
                 query = query.Where(p =>
                     p.Nombre.ToLower().Contains(term) ||
-                    (p.Descripcion != null && p.Descripcion.ToLower().Contains(term)));
+                    p.Descripcion != null && p.Descripcion.ToLower().Contains(term));
             }
 
             var ordered = query.OrderBy(p => p.Categoria!.Nombre).ThenBy(p => p.Nombre);
