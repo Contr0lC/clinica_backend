@@ -582,6 +582,78 @@ namespace Infrastructure.Migrations
                     b.ToTable("ProductoFichaLote", "PROD");
                 });
 
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaSolicitudAbastecimientoEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CantidadSolicitada")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodigoFicha")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<bool>("CorreoEnviado")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("FechaEntregaSolicitada")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraActualizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHoraCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("ProductoFichaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ProductoNombre")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ProveedorRazonSocial")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("SolicitanteNombre")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("StockAlMomento")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioActualizacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioCreacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioEliminacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductoFichaId");
+
+                    b.ToTable("ProductoFichaSolicitudAbastecimiento", "PROD");
+                });
+
             modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaTrackingEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -737,6 +809,17 @@ namespace Infrastructure.Migrations
                         .WithMany("Lotes")
                         .HasForeignKey("ProductoFichaId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProductoFicha");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaSolicitudAbastecimientoEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", "ProductoFicha")
+                        .WithMany()
+                        .HasForeignKey("ProductoFichaId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("ProductoFicha");

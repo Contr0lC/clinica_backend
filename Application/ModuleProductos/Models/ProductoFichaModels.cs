@@ -71,4 +71,38 @@ namespace Application.ModuleProductos.Models
     {
         public int Secuencial { get; set; }
     }
+
+    public class CreateSolicitudAbastecimientoModel
+    {
+        public long ProductoFichaId { get; set; }
+        public DateTime FechaEntregaSolicitada { get; set; }
+        public int CantidadSolicitada { get; set; }
+    }
+
+    public class SolicitudAbastecimientoDto
+    {
+        public long Id { get; set; }
+        public long ProductoFichaId { get; set; }
+        public string CodigoFicha { get; set; } = "";
+        public string ProductoNombre { get; set; } = "";
+        public string ProveedorRazonSocial { get; set; } = "";
+        public string SolicitanteNombre { get; set; } = "";
+        public DateTime FechaRegistro { get; set; }
+        public DateTime FechaEntregaSolicitada { get; set; }
+        public int CantidadSolicitada { get; set; }
+        public int StockAlMomento { get; set; }
+        public bool CorreoEnviado { get; set; }
+    }
+
+    public class FichaAbastecimientoIngresoHistoricoDto
+    {
+        public long Id { get; set; }
+        public DateTime FechaOperacion { get; set; }
+        public string UsuarioNombre { get; set; } = "";
+        public int Cantidad { get; set; }
+        public int CantidadAnterior { get; set; }
+        public int CantidadNueva { get; set; }
+        public string? NumeroLote { get; set; }
+        public string? Notas { get; set; }
+    }
 }

@@ -142,6 +142,72 @@ namespace Application.ModuleProductos.Services
             return new ApiResult(200, "Ficha eliminada");
         }
 
+        public async Task<ApiResult<ProductoFichaDto>> AddLoteAsync(long productoFichaId, AddProductoFichaLoteModel request)
+        {
+            if (request.Cantidad < 1)
+                throw new BusinessRuleViolationException("La cantidad debe ser al menos 1.");
+
+            var numeroLote = request.NumeroLote.Trim();
+            if (string.IsNullOrWhiteSpace(numeroLote))
+                throw new BusinessRuleViolationException("El número de lote es obligatorio.");
+
+            var existente = await _fichaRepository.GetByIdAsync(productoFichaId);
+            if (existente == null)
+                throw new NotFoundException("Ficha de producto");
+
+            if (existente.Lotes.Any(l => l.NumeroLote.Equals(numeroLote, StringComparison.OrdinalIgnoreCase)))
+                throw new BusinessRuleViolationException("Ya existe un lote con ese número en esta ficha.");
+
+            var lote = new ProductoFichaLoteEntity
+            {
+                ProductoFichaId = productoFichaId,
+                NumeroLote = numeroLote,
+                CantidadInicial = request.Cantidad,
+                CantidadActual = request.Cantidad,
+                FechaVencimiento = request.FechaVencimiento,
+                CostoUnitario = request.CostoUnitario,
+                Observaciones = string.IsNullOrWhiteSpace(request.Observaciones) ? null : request.Observaciones.Trim()
+            };
+
+            var actualizada = await _fichaRepository.AddLoteAsync(lote);
+            if (actualizada == null)
+                throw new NotFoundException("Ficha de producto");
+
+            return new ApiResult<ProductoFichaDto>(200, MapToDto(actualizada), "Lote agregado");
+        }
+
+        public async Task<ApiResult<List<ProductoFichaDto>>> GetBajoStockAsync(int umbralCantidadMaxima)
+        {
+            if (umbralCantidadMaxima < 0)
+                umbralCantidadMaxima = 0;
+
+            var items = await _fichaRepository.GetBajoStockAsync(umbralCantidadMaxima);
+            var dtos = items.Select(MapToDto).ToList();
+            return new ApiResult<List<ProductoFichaDto>>(200, dtos, "Fichas bajo stock");
+        }
+
+        public async Task<ApiResult<List<FichaAbastecimientoIngresoHistoricoDto>>> GetHistoricoIngresosAbastecimientoAsync(long fichaId)
+        {
+            var ficha = await _fichaRepository.GetByIdAsync(fichaId);
+            if (ficha == null)
+                throw new NotFoundException("Ficha de producto");
+
+            var items = await _fichaRepository.GetAbastecimientoTrackingsByFichaAsync(fichaId);
+            var dtos = items.Select(t => new FichaAbastecimientoIngresoHistoricoDto
+            {
+                Id = t.Id,
+                FechaOperacion = t.FechaOperacion,
+                UsuarioNombre = t.UsuarioNombre,
+                Cantidad = t.Cantidad,
+                CantidadAnterior = t.CantidadAnterior,
+                CantidadNueva = t.CantidadNueva,
+                NumeroLote = t.ProductoFichaLote?.NumeroLote,
+                Notas = t.Notas
+            }).ToList();
+
+            return new ApiResult<List<FichaAbastecimientoIngresoHistoricoDto>>(200, dtos, "Histórico de ingresos por abastecimiento");
+        }
+
         private static ProductoFichaDto MapToDto(ProductoFichaEntity ficha)
         {
             return new ProductoFichaDto

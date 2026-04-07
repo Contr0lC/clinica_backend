@@ -1,3 +1,4 @@
+using Infrastructure.Data.Enums;
 using Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Common.Requests;
@@ -138,6 +139,66 @@ namespace Infrastructure.Data.Repositories.Productos
         public Task<IEnumerable<ProductoFichaEntity>> GetAllAsync()
         {
             throw new NotImplementedException();
+        }
+
+        public async Task<ProductoFichaEntity?> AddLoteAsync(ProductoFichaLoteEntity lote)
+        {
+            var productoFichaId = lote.ProductoFichaId;
+            var ficha = await _context.ProductoFichas
+                .Include(f => f.Lotes)
+                .FirstOrDefaultAsync(f => f.Id == productoFichaId && f.Activo);
+            if (ficha == null)
+                return null;
+
+            var cantidadAntes = ficha.CantidadTotal;
+
+            _userAccess.SetAudit(lote, AuditOperation.Add);
+            ficha.Lotes.Add(lote);
+            ficha.CantidadTotal += lote.CantidadInicial;
+            _userAccess.SetAudit(ficha, AuditOperation.Update);
+            await _context.SaveChangesAsync();
+
+            var user = _userAccess.GetCurrentUser();
+            var tracking = new ProductoFichaTrackingEntity
+            {
+                ProductoFichaId = productoFichaId,
+                ProductoFichaLoteId = lote.Id,
+                Operacion = ProductoFichaTrackingOperationEnum.ABASTECIMIENTO,
+                Cantidad = lote.CantidadInicial,
+                CantidadAnterior = cantidadAntes,
+                CantidadNueva = ficha.CantidadTotal,
+                FechaOperacion = DateTime.Now,
+                UsuarioId = user.Id,
+                UsuarioNombre = string.IsNullOrWhiteSpace(user.Names) ? "Usuario" : user.Names,
+                Notas = $"Ingreso lote {lote.NumeroLote}"
+            };
+            _userAccess.SetAudit(tracking, AuditOperation.Add);
+            await _context.ProductoFichaTrackings.AddAsync(tracking);
+            await _context.SaveChangesAsync();
+
+            return await GetByIdAsync(productoFichaId);
+        }
+
+        public async Task<IReadOnlyList<ProductoFichaTrackingEntity>> GetAbastecimientoTrackingsByFichaAsync(long productoFichaId)
+        {
+            return await _context.ProductoFichaTrackings
+                .AsNoTracking()
+                .Include(t => t.ProductoFichaLote)
+                .Where(t => t.Activo && t.ProductoFichaId == productoFichaId && t.Operacion == ProductoFichaTrackingOperationEnum.ABASTECIMIENTO)
+                .OrderByDescending(t => t.FechaOperacion)
+                .ToListAsync();
+        }
+
+        public async Task<IReadOnlyList<ProductoFichaEntity>> GetBajoStockAsync(int umbralCantidadMaxima)
+        {
+            return await _context.ProductoFichas
+                .AsNoTracking()
+                .Include(f => f.Producto)
+                .Include(f => f.Proveedor)
+                .Where(f => f.Activo && f.CantidadTotal <= umbralCantidadMaxima)
+                .OrderBy(f => f.CantidadTotal)
+                .ThenBy(f => f.Id)
+                .ToListAsync();
         }
     }
 }

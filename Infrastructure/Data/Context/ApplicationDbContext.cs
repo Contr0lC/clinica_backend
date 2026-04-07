@@ -30,6 +30,7 @@ namespace Infrastructure.Data.Context
         public DbSet<ProductoFichaEntity> ProductoFichas { get; set; }
         public DbSet<ProductoFichaLoteEntity> ProductoFichaLotes { get; set; }
         public DbSet<ProductoFichaTrackingEntity> ProductoFichaTrackings { get; set; }
+        public DbSet<ProductoFichaSolicitudAbastecimientoEntity> ProductoFichaSolicitudAbastecimientos { get; set; }
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -135,6 +136,16 @@ namespace Infrastructure.Data.Context
                 .WithMany(l => l.Trackings)
                 .HasForeignKey(t => t.ProductoFichaLoteId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<ProductoFichaSolicitudAbastecimientoEntity>()
+                .Property(e => e.Id)
+                .UseIdentityColumn();
+
+            modelBuilder.Entity<ProductoFichaSolicitudAbastecimientoEntity>()
+                .HasOne(s => s.ProductoFicha)
+                .WithMany()
+                .HasForeignKey(s => s.ProductoFichaId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

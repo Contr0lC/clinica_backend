@@ -9,5 +9,8 @@ namespace Infrastructure.Data.Interfaces.Productos
         Task<PagedResult<ProductoFichaEntity>> GetPagedAsync(PagedRequest<string> request);
         Task<ProductoFichaEntity?> GetByCodigoAsync(string codigo);
         Task<int> GetNextSequentialAsync(string codigoCategoria);
+        Task<ProductoFichaEntity?> AddLoteAsync(ProductoFichaLoteEntity lote);
+        Task<IReadOnlyList<ProductoFichaEntity>> GetBajoStockAsync(int umbralCantidadMaxima);
+        Task<IReadOnlyList<ProductoFichaTrackingEntity>> GetAbastecimientoTrackingsByFichaAsync(long productoFichaId);
     }
 }

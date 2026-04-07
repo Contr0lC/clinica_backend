@@ -1,3 +1,4 @@
+using Infrastructure.Mail;
 using Infrastructure.Data.Seed;
 using Infrastructure.Data.Context;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +19,9 @@ namespace Infrastructure.DependencyInjection
     {
         public static void AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
         {
+            services.Configure<EmailSettings>(configuration.GetSection("EMAIL_SETTINGS"));
+            services.AddScoped<IEmailSender, SmtpEmailSender>();
+
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(configuration.GetConnectionString("Conexion")));
 
@@ -33,6 +37,7 @@ namespace Infrastructure.DependencyInjection
             services.AddScoped<ICategoriaRepository, CategoriaRepository>();
             services.AddScoped<IProductoRepository, ProductoRepository>();
             services.AddScoped<IProductoFichaRepository, ProductoFichaRepository>();
+            services.AddScoped<ISolicitudAbastecimientoRepository, SolicitudAbastecimientoRepository>();
 
             services.AddScoped<DatabaseSeeder>();
         }
