@@ -34,6 +34,13 @@ namespace Infrastructure.Data.Repositories.Productos
                 .ToListAsync();
         }
 
+        public async Task<ProductoFichaSolicitudAbastecimientoEntity?> GetByIdAsync(long id)
+        {
+            return await _context.ProductoFichaSolicitudAbastecimientos
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == id && s.Activo);
+        }
+
         public async Task UpdateCorreoEnviadoAsync(long id, bool enviado)
         {
             var entity = await _context.ProductoFichaSolicitudAbastecimientos

@@ -23,8 +23,7 @@ namespace Infrastructure.Data.Repositories.Productos
         public async Task<ProductoFichaEntity> AddAsync(ProductoFichaEntity entity)
         {
             _userAccess.SetAudit(entity, AuditOperation.Add);
-            
-            // Auditar también los lotes (entidades hijo)
+
             foreach (var lote in entity.Lotes)
             {
                 _userAccess.SetAudit(lote, AuditOperation.Add);
@@ -179,23 +178,70 @@ namespace Infrastructure.Data.Repositories.Productos
             return await GetByIdAsync(productoFichaId);
         }
 
-        public async Task<IReadOnlyList<ProductoFichaTrackingEntity>> GetAbastecimientoTrackingsByFichaAsync(long productoFichaId)
+        public async Task<PagedResult<ProductoFichaTrackingEntity>> GetAbastecimientoTrackingsByFichaPagedAsync(long productoFichaId, int page, int pageSize)
         {
-            return await _context.ProductoFichaTrackings
+            page = page < 1 ? 1 : page;
+            pageSize = pageSize < 1 ? 10 : pageSize > 100 ? 100 : pageSize;
+
+            var query = _context.ProductoFichaTrackings
                 .AsNoTracking()
                 .Include(t => t.ProductoFichaLote)
                 .Where(t => t.Activo && t.ProductoFichaId == productoFichaId && t.Operacion == ProductoFichaTrackingOperationEnum.ABASTECIMIENTO)
-                .OrderByDescending(t => t.FechaOperacion)
+                .OrderByDescending(t => t.FechaOperacion);
+
+            var total = await query.CountAsync();
+            var items = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
+
+            return new PagedResult<ProductoFichaTrackingEntity>
+            {
+                Items = items,
+                Total = total,
+                Page = page,
+                PageSize = pageSize
+            };
         }
 
         public async Task<IReadOnlyList<ProductoFichaEntity>> GetBajoStockAsync(int umbralCantidadMaxima)
         {
+            var fichaIdsConSolicitud = await _context.ProductoFichaSolicitudAbastecimientos
+                .AsNoTracking()
+                .Where(s => s.Activo)
+                .Select(s => s.ProductoFichaId)
+                .Distinct()
+                .ToListAsync();
+
+            var query = _context.ProductoFichas
+                .AsNoTracking()
+                .Include(f => f.Producto)
+                .Include(f => f.Proveedor)
+                .Where(f => f.Activo && f.CantidadTotal <= umbralCantidadMaxima);
+
+            if (fichaIdsConSolicitud.Count > 0)
+                query = query.Where(f => !fichaIdsConSolicitud.Contains(f.Id));
+
+            return await query
+                .OrderBy(f => f.CantidadTotal)
+                .ThenBy(f => f.Id)
+                .ToListAsync();
+        }
+
+        public async Task<IReadOnlyList<ProductoFichaEntity>> GetFichasParaSolicitudManualAsync(int umbralCantidadMaxima)
+        {
+            var today = DateTime.Today;
             return await _context.ProductoFichas
                 .AsNoTracking()
                 .Include(f => f.Producto)
                 .Include(f => f.Proveedor)
-                .Where(f => f.Activo && f.CantidadTotal <= umbralCantidadMaxima)
+                .Where(f =>
+                    f.Activo
+                    && f.CantidadTotal <= umbralCantidadMaxima
+                    && !_context.ProductoFichaSolicitudAbastecimientos.Any(s =>
+                        s.Activo
+                        && s.ProductoFichaId == f.Id
+                        && s.FechaEntregaSolicitada.Date >= today))
                 .OrderBy(f => f.CantidadTotal)
                 .ThenBy(f => f.Id)
                 .ToListAsync();

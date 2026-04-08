@@ -1,7 +1,9 @@
-using System.Net;
+using System.Globalization;
 using Application.Common.Responses;
+using Application.ModuleProductos.Email;
 using Application.ModuleProductos.Models;
 using Infrastructure.Common.Exceptions;
+using Infrastructure.Data.Entities.Catalogo;
 using Infrastructure.Data.Entities.Productos;
 using Infrastructure.Data.Interfaces.Productos;
 using Infrastructure.Identity.Interfaces;
@@ -55,12 +57,13 @@ namespace Application.ModuleProductos.Services
                 ProductoFichaId = request.ProductoFichaId,
                 FechaEntregaSolicitada = request.FechaEntregaSolicitada,
                 CantidadSolicitada = request.CantidadSolicitada,
-                SolicitanteNombre = string.IsNullOrWhiteSpace(user.Names) ? "Usuario" : user.Names,
+                SolicitanteNombre = FormatearNombreSolicitante(user.Names),
                 ProveedorRazonSocial = proveedor.RazonSocial,
                 ProductoNombre = ficha.Producto?.Nombre ?? "",
                 CodigoFicha = ficha.Codigo,
                 StockAlMomento = ficha.CantidadTotal,
-                CorreoEnviado = false
+                CorreoEnviado = false,
+                Activo = true
             };
 
             var saved = await _repository.AddAsync(entity);
@@ -68,17 +71,7 @@ namespace Application.ModuleProductos.Services
             var toEmail = proveedor.CorreoElectronico?.Trim();
             if (!string.IsNullOrWhiteSpace(toEmail))
             {
-                var subject = $"Solicitud de abastecimiento — {ficha.Codigo}";
-                var html = BuildSupplierEmailHtml(
-                    proveedor.RazonSocial,
-                    ficha.Codigo,
-                    ficha.Producto?.Nombre ?? "",
-                    entity.SolicitanteNombre,
-                    request.FechaEntregaSolicitada,
-                    request.CantidadSolicitada,
-                    ficha.CantidadTotal);
-
-                var sent = await _emailSender.SendHtmlAsync(toEmail, subject, html);
+                var sent = await TrySendSolicitudEmailAsync(proveedor, saved, false);
                 if (sent)
                     await _repository.UpdateCorreoEnviadoAsync(saved.Id, true);
                 saved.CorreoEnviado = sent;
@@ -92,6 +85,105 @@ namespace Application.ModuleProductos.Services
                     : "Solicitud registrada (el correo no pudo enviarse; revise configuración SMTP)";
 
             return new ApiResult<SolicitudAbastecimientoDto>(201, dto, message);
+        }
+
+        public async Task<ApiResult<SolicitudAbastecimientoDto>> ReenviarCorreoAsync(long solicitudId)
+        {
+            var solicitud = await _repository.GetByIdAsync(solicitudId);
+            if (solicitud == null)
+                throw new NotFoundException("Solicitud de abastecimiento");
+
+            if (solicitud.CorreoEnviado)
+                throw new BusinessRuleViolationException("El correo de esta solicitud ya fue enviado.");
+
+            var ficha = await _fichaRepository.GetByIdAsync(solicitud.ProductoFichaId);
+            if (ficha == null)
+                throw new NotFoundException("Ficha de producto");
+
+            var proveedor = ficha.Proveedor;
+            if (proveedor == null)
+                throw new BusinessRuleViolationException("La ficha no tiene proveedor asociado.");
+
+            if (string.IsNullOrWhiteSpace(proveedor.CorreoElectronico?.Trim()))
+                throw new BusinessRuleViolationException("El proveedor no tiene correo configurado.");
+
+            var sent = await TrySendSolicitudEmailAsync(proveedor, solicitud, false);
+            if (!sent)
+                throw new BusinessRuleViolationException("No se pudo enviar el correo. Revise la configuración SMTP.");
+
+            await _repository.UpdateCorreoEnviadoAsync(solicitudId, true);
+            solicitud.CorreoEnviado = true;
+            return new ApiResult<SolicitudAbastecimientoDto>(200, MapToDto(solicitud), "Correo enviado al proveedor.");
+        }
+
+        public async Task<ApiResult<SolicitudAbastecimientoDto>> EnviarRecordatorioCorreoAsync(long solicitudId)
+        {
+            var solicitud = await _repository.GetByIdAsync(solicitudId);
+            if (solicitud == null)
+                throw new NotFoundException("Solicitud de abastecimiento");
+
+            if (!solicitud.CorreoEnviado)
+                throw new BusinessRuleViolationException("Solo puede enviarse recordatorio si el correo ya fue enviado.");
+
+            if (solicitud.FechaEntregaSolicitada.Date < DateTime.Today)
+                throw new BusinessRuleViolationException("La fecha de entrega solicitada ya venció; use solicitud manual para una nueva petición.");
+
+            var ficha = await _fichaRepository.GetByIdAsync(solicitud.ProductoFichaId);
+            if (ficha == null)
+                throw new NotFoundException("Ficha de producto");
+
+            var proveedor = ficha.Proveedor;
+            if (proveedor == null)
+                throw new BusinessRuleViolationException("La ficha no tiene proveedor asociado.");
+
+            if (string.IsNullOrWhiteSpace(proveedor.CorreoElectronico?.Trim()))
+                throw new BusinessRuleViolationException("El proveedor no tiene correo configurado.");
+
+            var sent = await TrySendSolicitudEmailAsync(proveedor, solicitud, true);
+            if (!sent)
+                throw new BusinessRuleViolationException("No se pudo enviar el recordatorio. Revise la configuración SMTP.");
+
+            return new ApiResult<SolicitudAbastecimientoDto>(200, MapToDto(solicitud), "Recordatorio enviado al proveedor.");
+        }
+
+        private static string FormatearNombreSolicitante(string? names)
+        {
+            if (string.IsNullOrWhiteSpace(names))
+                return "Usuario";
+            var trimmed = names.Trim();
+            try
+            {
+                var ti = CultureInfo.GetCultureInfo("es-ES").TextInfo;
+                return ti.ToTitleCase(trimmed.ToLowerInvariant());
+            }
+            catch
+            {
+                return trimmed;
+            }
+        }
+
+        private async Task<bool> TrySendSolicitudEmailAsync(
+            ProveedorEntity proveedor,
+            ProductoFichaSolicitudAbastecimientoEntity solicitud,
+            bool esRecordatorio)
+        {
+            var toEmail = proveedor.CorreoElectronico?.Trim();
+            if (string.IsNullOrWhiteSpace(toEmail))
+                return false;
+
+            var subject = esRecordatorio
+                ? $"[Recordatorio] Solicitud de abastecimiento — {solicitud.ProductoNombre}"
+                : $"Solicitud de abastecimiento — {solicitud.ProductoNombre}";
+
+            var html = SolicitudAbastecimientoEmailHtml.Build(new SolicitudAbastecimientoEmailContent(
+                proveedor.RazonSocial,
+                solicitud.ProductoNombre,
+                solicitud.SolicitanteNombre,
+                solicitud.FechaEntregaSolicitada,
+                solicitud.CantidadSolicitada,
+                esRecordatorio));
+
+            return await _emailSender.SendHtmlAsync(toEmail, subject, html);
         }
 
         private static SolicitudAbastecimientoDto MapToDto(ProductoFichaSolicitudAbastecimientoEntity s)
@@ -110,41 +202,6 @@ namespace Application.ModuleProductos.Services
                 StockAlMomento = s.StockAlMomento,
                 CorreoEnviado = s.CorreoEnviado
             };
-        }
-
-        private static string BuildSupplierEmailHtml(
-            string proveedorRazonSocial,
-            string codigoFicha,
-            string productoNombre,
-            string solicitanteNombre,
-            DateTime fechaEntregaSolicitada,
-            int cantidadSolicitada,
-            int stockActual)
-        {
-            string E(string? v) => WebUtility.HtmlEncode(v ?? "");
-
-            var fechaStr = fechaEntregaSolicitada.ToString("dd/MM/yyyy");
-
-            return $@"<!DOCTYPE html>
-                <html><head><meta charset=""utf-8"" /></head>
-                <body style=""font-family:Segoe UI,Arial,sans-serif;font-size:14px;color:#0f172a;line-height:1.5;background:#f8fafc;padding:24px;"">
-                <div style=""max-width:640px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;padding:28px;"">
-                    <h1 style=""font-size:18px;margin:0 0 8px;color:#0f172a;text-transform:uppercase;letter-spacing:.06em;"">Solicitud de abastecimiento</h1>
-                    <p style=""margin:0 0 20px;color:#64748b;font-size:12px;"">Clínica Dermatológica — notificación automática</p>
-                    <p>Estimado proveedor <strong>{E(proveedorRazonSocial)}</strong>,</p>
-                    <p>Por medio del presente solicitamos abastecimiento con los siguientes datos:</p>
-                    <table style=""width:100%;border-collapse:collapse;margin:16px 0;font-size:13px;"">
-                    <tr><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b;width:40%;"">Código de ficha</td><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;""><strong>{E(codigoFicha)}</strong></td></tr>
-                    <tr><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b;"">Producto</td><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;"">{E(productoNombre)}</td></tr>
-                    <tr><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b;"">Stock actual (ref.)</td><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;"">{stockActual} und.</td></tr>
-                    <tr><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b;"">Cantidad solicitada</td><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;""><strong>{cantidadSolicitada} unidades</strong></td></tr>
-                    <tr><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;color:#64748b;"">Fecha de entrega deseada</td><td style=""padding:8px 0;border-bottom:1px solid #e2e8f0;""><strong>{fechaStr}</strong></td></tr>
-                    <tr><td style=""padding:8px 0;color:#64748b;"">Solicitante</td><td style=""padding:8px 0;"">{E(solicitanteNombre)}</td></tr>
-                    </table>
-                    <p style=""margin-top:20px;font-size:12px;color:#64748b;"">Quedamos atentos a su confirmación de disponibilidad, cantidad definitiva y condiciones de entrega.</p>
-                    <p style=""margin-top:24px;font-size:11px;color:#94a3b8;"">Este mensaje fue generado por el sistema. No responda a este correo si no es la política de su organización.</p>
-                </div>
-                </body></html>";
         }
     }
 }

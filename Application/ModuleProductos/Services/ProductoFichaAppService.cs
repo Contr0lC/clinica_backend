@@ -186,14 +186,24 @@ namespace Application.ModuleProductos.Services
             return new ApiResult<List<ProductoFichaDto>>(200, dtos, "Fichas bajo stock");
         }
 
-        public async Task<ApiResult<List<FichaAbastecimientoIngresoHistoricoDto>>> GetHistoricoIngresosAbastecimientoAsync(long fichaId)
+        public async Task<ApiResult<List<ProductoFichaDto>>> GetFichasParaSolicitudManualAsync(int umbralCantidadMaxima)
+        {
+            if (umbralCantidadMaxima < 0)
+                umbralCantidadMaxima = 0;
+
+            var items = await _fichaRepository.GetFichasParaSolicitudManualAsync(umbralCantidadMaxima);
+            var dtos = items.Select(MapToDto).ToList();
+            return new ApiResult<List<ProductoFichaDto>>(200, dtos, "Fichas para solicitud manual");
+        }
+
+        public async Task<ApiResult<PagedResult<FichaAbastecimientoIngresoHistoricoDto>>> GetHistoricoIngresosAbastecimientoPagedAsync(long fichaId, int page, int pageSize)
         {
             var ficha = await _fichaRepository.GetByIdAsync(fichaId);
             if (ficha == null)
                 throw new NotFoundException("Ficha de producto");
 
-            var items = await _fichaRepository.GetAbastecimientoTrackingsByFichaAsync(fichaId);
-            var dtos = items.Select(t => new FichaAbastecimientoIngresoHistoricoDto
+            var pageResult = await _fichaRepository.GetAbastecimientoTrackingsByFichaPagedAsync(fichaId, page, pageSize);
+            var dtos = pageResult.Items.Select(t => new FichaAbastecimientoIngresoHistoricoDto
             {
                 Id = t.Id,
                 FechaOperacion = t.FechaOperacion,
@@ -205,7 +215,15 @@ namespace Application.ModuleProductos.Services
                 Notas = t.Notas
             }).ToList();
 
-            return new ApiResult<List<FichaAbastecimientoIngresoHistoricoDto>>(200, dtos, "Histórico de ingresos por abastecimiento");
+            var result = new PagedResult<FichaAbastecimientoIngresoHistoricoDto>
+            {
+                Items = dtos,
+                Total = pageResult.Total,
+                Page = pageResult.Page,
+                PageSize = pageResult.PageSize
+            };
+
+            return new ApiResult<PagedResult<FichaAbastecimientoIngresoHistoricoDto>>(200, result, "Histórico de ingresos por abastecimiento");
         }
 
         private static ProductoFichaDto MapToDto(ProductoFichaEntity ficha)

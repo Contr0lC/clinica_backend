@@ -6,5 +6,6 @@ namespace Infrastructure.Mail
         public string PASSWORD { get; set; } = "";
         public string HOST { get; set; } = "";
         public int PORT { get; set; } = 587;
+        public string BCC_AUDITORIA { get; set; } = "";
     }
 }

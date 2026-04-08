@@ -6,6 +6,7 @@ namespace Infrastructure.Data.Interfaces.Productos
     {
         Task<ProductoFichaSolicitudAbastecimientoEntity> AddAsync(ProductoFichaSolicitudAbastecimientoEntity entity);
         Task<IReadOnlyList<ProductoFichaSolicitudAbastecimientoEntity>> GetAllAsync();
+        Task<ProductoFichaSolicitudAbastecimientoEntity?> GetByIdAsync(long id);
         Task UpdateCorreoEnviadoAsync(long id, bool enviado);
     }
 }

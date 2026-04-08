@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Mail;
-using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 
 namespace Infrastructure.Mail
@@ -8,27 +8,31 @@ namespace Infrastructure.Mail
     public class SmtpEmailSender : IEmailSender
     {
         private readonly EmailSettings _settings;
-        private readonly ILogger<SmtpEmailSender> _logger;
+        private readonly IHostEnvironment _hostEnvironment;
 
-        public SmtpEmailSender(IOptions<EmailSettings> options, ILogger<SmtpEmailSender> logger)
+        public SmtpEmailSender(
+            IOptions<EmailSettings> options,
+            IHostEnvironment hostEnvironment)
         {
             _settings = options.Value;
-            _logger = logger;
+            _hostEnvironment = hostEnvironment;
         }
 
         public async Task<bool> SendHtmlAsync(string to, string subject, string htmlBody)
         {
-            if (string.IsNullOrWhiteSpace(to))
-            {
-                _logger.LogWarning("Envío de correo omitido: destinatario vacío.");
-                return false;
-            }
-
             if (string.IsNullOrWhiteSpace(_settings.EMAIL) || string.IsNullOrWhiteSpace(_settings.HOST))
-            {
-                _logger.LogWarning("Envío de correo omitido: EMAIL_SETTINGS incompleto.");
                 return false;
+
+            var auditoria = _settings.BCC_AUDITORIA?.Trim() ?? "";
+            var isDevelopment = _hostEnvironment.IsDevelopment();
+
+            if (isDevelopment)
+            {
+                if (string.IsNullOrWhiteSpace(auditoria))
+                    return false;
             }
+            else if (string.IsNullOrWhiteSpace(to))
+                return false;
 
             try
             {
@@ -39,20 +43,33 @@ namespace Infrastructure.Mail
                     Body = htmlBody,
                     IsBodyHtml = true,
                 };
-                message.To.Add(to.Trim());
+
+                if (isDevelopment)
+                {
+                    message.Bcc.Add(auditoria);
+                }
+                else
+                {
+                    message.To.Add(to.Trim());
+                    if (!string.IsNullOrWhiteSpace(auditoria))
+                        message.Bcc.Add(auditoria);
+                }
+
+                var email = _settings.EMAIL.Trim();
+                var password = (_settings.PASSWORD ?? string.Empty).Replace(" ", string.Empty).Trim();
 
                 using var client = new SmtpClient(_settings.HOST.Trim(), _settings.PORT)
                 {
                     EnableSsl = true,
-                    Credentials = new NetworkCredential(_settings.EMAIL.Trim(), _settings.PASSWORD ?? ""),
+                    UseDefaultCredentials = false,
+                    Credentials = new NetworkCredential(email, password),
                 };
 
                 await client.SendMailAsync(message);
                 return true;
             }
-            catch (Exception ex)
+            catch
             {
-                _logger.LogError(ex, "Error al enviar correo SMTP a {To}", to);
                 return false;
             }
         }
