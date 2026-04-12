@@ -27,6 +27,18 @@ namespace Application.ModuleIdentity.Services
             var email = request.Email?.Trim().ToLowerInvariant() ?? "";
             var identification = request.Identification?.Trim() ?? "";
 
+            if (string.IsNullOrWhiteSpace(identification))
+                throw new EmptyFieldException("identificación");
+
+            if (string.IsNullOrWhiteSpace(email))
+                throw new EmptyFieldException("email");
+
+            if (string.IsNullOrWhiteSpace(nombreUsuario))
+                throw new EmptyFieldException("nombre de usuario");
+
+            if (string.IsNullOrWhiteSpace(nombres))
+                throw new EmptyFieldException("nombre");
+
             var existingUserByEmail = await _userRepository.GetByEmailAsync(email);
             if (existingUserByEmail != null)
                 throw new UniqueConstraintViolationException("email");
@@ -51,12 +63,12 @@ namespace Application.ModuleIdentity.Services
                 Apellidos = apellidos,
                 CorreoElectronico = email,
                 Telefono = string.IsNullOrWhiteSpace(request.Phone) ? null : request.Phone.Trim(),
-                HashContrasena = request.Password,
+                HashContrasena = identification,
                 Roles = [new RoleEntity { Id = request.RoleId }]
             };
 
             await _userRepository.AddAsync(entity);
-            return new ApiResult(201, "Usuario creado exitosamente.");
+            return new ApiResult(201, "Usuario creado exitosamente. La contraseña inicial es el número de cédula.");
         }
 
         public async Task<ApiResult<PagedResult<UserDto>>> GetPagedAsync(PagedRequest<UserListFilter> request)
@@ -180,6 +192,7 @@ namespace Application.ModuleIdentity.Services
 
         private static UserDto MapToDto(UserEntity u)
         {
+            var role = u.Roles.FirstOrDefault();
             return new UserDto
             {
                 Id = u.Id,
@@ -188,7 +201,8 @@ namespace Application.ModuleIdentity.Services
                 FirstName = u.Nombres,
                 LastName = u.Apellidos,
                 Email = u.CorreoElectronico,
-                Phone = u.Telefono
+                Phone = u.Telefono,
+                Role = role != null ? new RoleDto { Id = role.Id, Name = role.Nombre ?? "" } : null
             };
         }
     }

@@ -18,6 +18,7 @@ namespace Application.DependencyInjection
             services.AddScoped<ProductoAppService>();
             services.AddScoped<ProductoFichaAppService>();
             services.AddScoped<SolicitudAbastecimientoAppService>();
+            services.AddScoped<InventarioAppService>();
         }
     }
 }

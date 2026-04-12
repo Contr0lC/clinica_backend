@@ -48,12 +48,12 @@ namespace Infrastructure.Data.Repositories.Productos
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.Trim().ToLowerInvariant();
+                var term = search.Trim();
                 query = query.Where(f =>
-                    (f.Codigo != null && f.Codigo.ToLower().Contains(term)) ||
-                    (f.Observaciones != null && f.Observaciones.ToLower().Contains(term)) ||
-                    (f.Producto != null && f.Producto.Nombre.ToLower().Contains(term)) ||
-                    (f.Proveedor != null && f.Proveedor.RazonSocial.ToLower().Contains(term)));
+                    (f.Codigo != null && EF.Functions.Like(f.Codigo, $"%{term}%")) ||
+                    (f.Observaciones != null && EF.Functions.Like(f.Observaciones, $"%{term}%")) ||
+                    (f.Producto != null && f.Producto.Nombre != null && EF.Functions.Like(f.Producto.Nombre, $"%{term}%")) ||
+                    (f.Proveedor != null && f.Proveedor.RazonSocial != null && EF.Functions.Like(f.Proveedor.RazonSocial, $"%{term}%")));
             }
 
             var ordered = query.OrderByDescending(f => f.Id);
@@ -206,23 +206,18 @@ namespace Infrastructure.Data.Repositories.Productos
 
         public async Task<IReadOnlyList<ProductoFichaEntity>> GetBajoStockAsync(int umbralCantidadMaxima)
         {
-            var fichaIdsConSolicitud = await _context.ProductoFichaSolicitudAbastecimientos
-                .AsNoTracking()
-                .Where(s => s.Activo)
-                .Select(s => s.ProductoFichaId)
-                .Distinct()
-                .ToListAsync();
-
-            var query = _context.ProductoFichas
+            var today = DateTime.Today;
+            return await _context.ProductoFichas
                 .AsNoTracking()
                 .Include(f => f.Producto)
                 .Include(f => f.Proveedor)
-                .Where(f => f.Activo && f.CantidadTotal <= umbralCantidadMaxima);
-
-            if (fichaIdsConSolicitud.Count > 0)
-                query = query.Where(f => !fichaIdsConSolicitud.Contains(f.Id));
-
-            return await query
+                .Where(f =>
+                    f.Activo
+                    && f.CantidadTotal <= umbralCantidadMaxima
+                    && !_context.ProductoFichaSolicitudAbastecimientos.Any(s =>
+                        s.Activo
+                        && s.ProductoFichaId == f.Id
+                        && s.FechaEntregaSolicitada.Date >= today))
                 .OrderBy(f => f.CantidadTotal)
                 .ThenBy(f => f.Id)
                 .ToListAsync();

@@ -80,11 +80,11 @@ namespace Infrastructure.Data.Repositories.Catalogo
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.Trim().ToLowerInvariant();
+                var term = search.Trim();
                 query = query.Where(p =>
-                    p.RazonSocial.ToLower().Contains(term) ||
-                    p.Ruc != null && p.Ruc.ToLower().Contains(term) ||
-                    p.CorreoElectronico != null && p.CorreoElectronico.ToLower().Contains(term));
+                    (p.RazonSocial != null && EF.Functions.Like(p.RazonSocial, $"%{term}%")) ||
+                    (p.Ruc != null && EF.Functions.Like(p.Ruc, $"%{term}%")) ||
+                    (p.CorreoElectronico != null && EF.Functions.Like(p.CorreoElectronico, $"%{term}%")));
             }
 
             var ordered = query.OrderBy(p => p.RazonSocial);

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Infrastructure.Data.Enums;
 using Infrastructure.Data.Entities.Identity;
 using Infrastructure.Data.Entities.Catalogo;
 using Infrastructure.Data.Entities.Productos;
@@ -31,6 +32,11 @@ namespace Infrastructure.Data.Context
         public DbSet<ProductoFichaLoteEntity> ProductoFichaLotes { get; set; }
         public DbSet<ProductoFichaTrackingEntity> ProductoFichaTrackings { get; set; }
         public DbSet<ProductoFichaSolicitudAbastecimientoEntity> ProductoFichaSolicitudAbastecimientos { get; set; }
+        #endregion
+
+        #region Inventario
+        public DbSet<InventarioEntity> Inventarios { get; set; }
+        public DbSet<InventarioDetalleEntity> InventarioDetalles { get; set; }
         #endregion
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -145,6 +151,49 @@ namespace Infrastructure.Data.Context
                 .HasOne(s => s.ProductoFicha)
                 .WithMany()
                 .HasForeignKey(s => s.ProductoFichaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Inventario
+            modelBuilder.Entity<InventarioEntity>()
+                .Property(e => e.Id)
+                .UseIdentityColumn();
+
+            modelBuilder.Entity<InventarioEntity>()
+                .Property(e => e.Tipo)
+                .HasConversion<string>();
+
+            modelBuilder.Entity<InventarioEntity>()
+                .Property(e => e.Estado)
+                .HasConversion<string>();
+
+            modelBuilder.Entity<InventarioEntity>()
+                .HasOne(i => i.Categoria)
+                .WithMany()
+                .HasForeignKey(i => i.CategoriaId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired(false);
+
+            modelBuilder.Entity<InventarioEntity>()
+                .HasOne(i => i.InventarioOrigen)
+                .WithMany()
+                .HasForeignKey(i => i.InventarioOrigenId)
+                .OnDelete(DeleteBehavior.Restrict)
+                .IsRequired(false);
+
+            modelBuilder.Entity<InventarioDetalleEntity>()
+                .Property(e => e.Id)
+                .UseIdentityColumn();
+
+            modelBuilder.Entity<InventarioDetalleEntity>()
+                .HasOne(d => d.Inventario)
+                .WithMany(i => i.Detalles)
+                .HasForeignKey(d => d.InventarioId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<InventarioDetalleEntity>()
+                .HasOne(d => d.ProductoFicha)
+                .WithMany()
+                .HasForeignKey(d => d.ProductoFichaId)
                 .OnDelete(DeleteBehavior.Restrict);
         }
     }

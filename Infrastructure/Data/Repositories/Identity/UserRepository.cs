@@ -43,8 +43,19 @@ namespace Infrastructure.Data.Repositories.Identity
 
                 _userAccess.SetAudit(entity, AuditOperation.Add);
                 await _context.Users.AddAsync(entity);
-
                 await _context.SaveChangesAsync();
+
+                var forgotPassword = new ForgotPasswordEntity
+                {
+                    UsuarioId = entity.Id,
+                    Token = Guid.NewGuid().ToString(),
+                    FechaExpiracion = DateTime.UtcNow.AddDays(30),
+                    Activo = true,
+                };
+                _userAccess.SetAudit(forgotPassword, AuditOperation.Add);
+                await _context.ForgotPasswords.AddAsync(forgotPassword);
+                await _context.SaveChangesAsync();
+
                 await transaction.CommitAsync();
                 return entity;
             }
@@ -179,12 +190,12 @@ namespace Infrastructure.Data.Repositories.Identity
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.Trim().ToLowerInvariant();
+                var term = search.Trim();
                 query = query.Where(u =>
-                    (u.NombreUsuario != null && u.NombreUsuario.ToLower().Contains(term)) ||
-                    (u.Identificacion != null && u.Identificacion.ToLower().Contains(term)) ||
-                    (u.Nombres != null && u.Nombres.ToLower().Contains(term)) ||
-                    (u.Apellidos != null && u.Apellidos.ToLower().Contains(term)));
+                    (u.NombreUsuario != null && EF.Functions.Like(u.NombreUsuario, $"%{term}%")) ||
+                    (u.Identificacion != null && EF.Functions.Like(u.Identificacion, $"%{term}%")) ||
+                    (u.Nombres != null && EF.Functions.Like(u.Nombres, $"%{term}%")) ||
+                    (u.Apellidos != null && EF.Functions.Like(u.Apellidos, $"%{term}%")));
             }
 
             return query;

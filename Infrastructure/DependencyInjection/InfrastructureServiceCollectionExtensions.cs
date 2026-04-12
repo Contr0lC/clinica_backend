@@ -38,6 +38,7 @@ namespace Infrastructure.DependencyInjection
             services.AddScoped<IProductoRepository, ProductoRepository>();
             services.AddScoped<IProductoFichaRepository, ProductoFichaRepository>();
             services.AddScoped<ISolicitudAbastecimientoRepository, SolicitudAbastecimientoRepository>();
+            services.AddScoped<IInventarioRepository, InventarioRepository>();
 
             services.AddScoped<DatabaseSeeder>();
         }

@@ -90,10 +90,9 @@ namespace Infrastructure.Data.Repositories.Catalogo
 
             if (!string.IsNullOrWhiteSpace(search))
             {
-                var term = search.Trim().ToLowerInvariant();
+                var term = search.Trim();
                 query = query.Where(p =>
-                    p.Nombre.ToLower().Contains(term) ||
-                    p.Descripcion != null && p.Descripcion.ToLower().Contains(term));
+                    (p.Nombre != null && EF.Functions.Like(p.Nombre, $"%{term}%")));
             }
 
             var ordered = query.OrderBy(p => p.Categoria!.Nombre).ThenBy(p => p.Nombre);

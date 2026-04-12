@@ -458,6 +458,127 @@ namespace Infrastructure.Migrations
                     b.ToTable("User", "SEG");
                 });
 
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.InventarioDetalleEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("ConteoFisico")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Diferencia")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FechaHoraActualizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHoraCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("InventarioId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("text");
+
+                    b.Property<long>("ProductoFichaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("StockSistema")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UsuarioActualizacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioCreacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioEliminacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InventarioId");
+
+                    b.HasIndex("ProductoFichaId");
+
+                    b.ToTable("InventarioDetalle", "PROD");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.InventarioEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("bit");
+
+                    b.Property<long?>("CategoriaId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("FechaHoraActualizacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaHoraCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaHoraEliminacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long?>("InventarioOrigenId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioActualizacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioCreacion")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UsuarioEliminacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.HasIndex("InventarioOrigenId");
+
+                    b.ToTable("Inventario", "PROD");
+                });
+
             modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -784,6 +905,42 @@ namespace Infrastructure.Migrations
                     b.Navigation("Rol");
                 });
 
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.InventarioDetalleEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Data.Entities.Productos.InventarioEntity", "Inventario")
+                        .WithMany("Detalles")
+                        .HasForeignKey("InventarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", "ProductoFicha")
+                        .WithMany()
+                        .HasForeignKey("ProductoFichaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Inventario");
+
+                    b.Navigation("ProductoFicha");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.InventarioEntity", b =>
+                {
+                    b.HasOne("Infrastructure.Data.Entities.Catalogo.CategoriaEntity", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Infrastructure.Data.Entities.Productos.InventarioEntity", "InventarioOrigen")
+                        .WithMany()
+                        .HasForeignKey("InventarioOrigenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Categoria");
+
+                    b.Navigation("InventarioOrigen");
+                });
+
             modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", b =>
                 {
                     b.HasOne("Infrastructure.Data.Entities.Catalogo.ProductoEntity", "Producto")
@@ -876,6 +1033,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Infrastructure.Data.Entities.Identity.RoleEntity", b =>
                 {
                     b.Navigation("PermisosRol");
+                });
+
+            modelBuilder.Entity("Infrastructure.Data.Entities.Productos.InventarioEntity", b =>
+                {
+                    b.Navigation("Detalles");
                 });
 
             modelBuilder.Entity("Infrastructure.Data.Entities.Productos.ProductoFichaEntity", b =>

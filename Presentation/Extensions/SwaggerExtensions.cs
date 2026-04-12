@@ -13,11 +13,11 @@ namespace Presentation.Extensions
 
                 options.AddSecurityDefinition("oauth2", new OpenApiSecurityScheme
                 {
-                    Description = "Autorización: Usar Bearer. Ejemplo \"bearer {token}\"", // Mensaje de ayuda en Swagger
-                    In = ParameterLocation.Header, // Ubicación del token en la solicitud (cabecera HTTP)
-                    Name = "Authorization", // Nombre del parámetro en la cabecera
-                    Type = SecuritySchemeType.ApiKey, // Tipo de esquema de seguridad
-                    Scheme = "Bearer" // Esquema de autenticación utilizado
+                    Description = "Autorización: Usar Bearer. Ejemplo \"bearer {token}\"",
+                    In = ParameterLocation.Header,
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.ApiKey,
+                    Scheme = "Bearer"
                 });
             });
         }

@@ -8,9 +8,9 @@
             {
                 options.AddPolicy("AllowWebapp", builder =>
                 {
-                    builder.AllowAnyOrigin()   // Permite solicitudes desde cualquier origen.
-                           .AllowAnyHeader()   // Permite cualquier encabezado en la solicitud.
-                           .AllowAnyMethod();  // Permite cualquier método HTTP (GET, POST, PUT, DELETE, etc.).
+                    builder.AllowAnyOrigin()
+                           .AllowAnyHeader()
+                           .AllowAnyMethod();
                 });
             });
         }

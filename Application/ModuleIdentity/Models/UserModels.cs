@@ -9,6 +9,7 @@ namespace Application.ModuleIdentity.Models
         public string? LastName { get; set; }
         public string? Email { get; set; }
         public string? Phone { get; set; }
+        public RoleDto? Role { get; set; }
     }
 
     public class RoleDto
@@ -25,7 +26,6 @@ namespace Application.ModuleIdentity.Models
         public string? LastName { get; set; }
         public string? Email { get; set; }
         public string? Phone { get; set; }
-        public string? Password { get; set; }
         public long RoleId { get; set; }
     }
 
