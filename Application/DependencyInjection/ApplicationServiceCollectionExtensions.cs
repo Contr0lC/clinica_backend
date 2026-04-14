@@ -1,6 +1,7 @@
 using Application.ModuleCatalogo.Services;
 using Application.ModuleIdentity.Services;
 using Application.ModuleProductos.Services;
+using Application.ModuleDashboard.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application.DependencyInjection
@@ -19,6 +20,7 @@ namespace Application.DependencyInjection
             services.AddScoped<ProductoFichaAppService>();
             services.AddScoped<SolicitudAbastecimientoAppService>();
             services.AddScoped<InventarioAppService>();
+            services.AddScoped<IDashboardAppService, DashboardAppService>();
         }
     }
 }

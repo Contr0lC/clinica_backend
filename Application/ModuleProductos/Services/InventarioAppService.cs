@@ -203,6 +203,34 @@ namespace Application.ModuleProductos.Services
             if (sinConteo > 0)
                 throw new BusinessRuleViolationException($"Hay {sinConteo} ficha(s) sin conteo físico. Complete todos los conteos antes de cerrar.");
 
+            var user = _userAccess.GetCurrentUser();
+            var usuarioNombre = string.IsNullOrWhiteSpace(user.Names) ? "Usuario Sistema" : user.Names;
+
+            foreach (var detalle in inventario.Detalles.Where(d => d.Diferencia != 0))
+            {
+                var ficha = await _fichaRepository.GetByIdAsync(detalle.ProductoFichaId);
+                if (ficha != null)
+                {
+                    var cantidadAnterior = ficha.CantidadTotal;
+                    ficha.CantidadTotal = detalle.ConteoFisico!.Value;
+                    await _fichaRepository.UpdateAsync(ficha);
+
+                    var tracking = new ProductoFichaTrackingEntity
+                    {
+                        ProductoFichaId = ficha.Id,
+                        Operacion = ProductoFichaTrackingOperationEnum.AJUSTE,
+                        Cantidad = Math.Abs(detalle.Diferencia),
+                        CantidadAnterior = cantidadAnterior,
+                        CantidadNueva = ficha.CantidadTotal,
+                        FechaOperacion = DateTime.Now,
+                        UsuarioId = user.Id,
+                        UsuarioNombre = usuarioNombre,
+                        Notas = $"Ajuste por cierre de inventario {inventario.Codigo}"
+                    };
+                    await _fichaRepository.AddTrackingAsync(tracking);
+                }
+            }
+
             var entity = await _inventarioRepository.GetByIdAsync(id);
             if (entity == null)
                 throw new NotFoundException("Inventario");
@@ -210,7 +238,7 @@ namespace Application.ModuleProductos.Services
             entity.Estado = InventarioEstadoEnum.CERRADO;
             await _inventarioRepository.UpdateAsync(entity);
 
-            return new ApiResult(200, "Inventario cerrado exitosamente");
+            return new ApiResult(200, "Inventario cerrado y fichas sincronizadas exitosamente");
         }
 
         public async Task<ApiResult> DeleteAsync(long id)

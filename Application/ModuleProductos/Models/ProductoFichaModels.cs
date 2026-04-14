@@ -94,11 +94,12 @@ namespace Application.ModuleProductos.Models
         public bool CorreoEnviado { get; set; }
     }
 
-    public class FichaAbastecimientoIngresoHistoricoDto
+    public class ProductoFichaKardexDto
     {
         public long Id { get; set; }
         public DateTime FechaOperacion { get; set; }
         public string UsuarioNombre { get; set; } = "";
+        public string TipoOperacion { get; set; } = "";
         public int Cantidad { get; set; }
         public int CantidadAnterior { get; set; }
         public int CantidadNueva { get; set; }

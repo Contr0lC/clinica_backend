@@ -178,7 +178,7 @@ namespace Infrastructure.Data.Repositories.Productos
             return await GetByIdAsync(productoFichaId);
         }
 
-        public async Task<PagedResult<ProductoFichaTrackingEntity>> GetAbastecimientoTrackingsByFichaPagedAsync(long productoFichaId, int page, int pageSize)
+        public async Task<PagedResult<ProductoFichaTrackingEntity>> GetAllTrackingsByFichaPagedAsync(long productoFichaId, int page, int pageSize)
         {
             page = page < 1 ? 1 : page;
             pageSize = pageSize < 1 ? 10 : pageSize > 100 ? 100 : pageSize;
@@ -186,7 +186,7 @@ namespace Infrastructure.Data.Repositories.Productos
             var query = _context.ProductoFichaTrackings
                 .AsNoTracking()
                 .Include(t => t.ProductoFichaLote)
-                .Where(t => t.Activo && t.ProductoFichaId == productoFichaId && t.Operacion == ProductoFichaTrackingOperationEnum.ABASTECIMIENTO)
+                .Where(t => t.Activo && t.ProductoFichaId == productoFichaId)
                 .OrderByDescending(t => t.FechaOperacion);
 
             var total = await query.CountAsync();
@@ -240,6 +240,13 @@ namespace Infrastructure.Data.Repositories.Productos
                 .OrderBy(f => f.CantidadTotal)
                 .ThenBy(f => f.Id)
                 .ToListAsync();
+        }
+
+        public async Task AddTrackingAsync(ProductoFichaTrackingEntity tracking)
+        {
+            _userAccess.SetAudit(tracking, AuditOperation.Add);
+            await _context.ProductoFichaTrackings.AddAsync(tracking);
+            await _context.SaveChangesAsync();
         }
     }
 }

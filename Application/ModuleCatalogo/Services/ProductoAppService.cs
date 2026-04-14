@@ -58,6 +58,12 @@ namespace Application.ModuleCatalogo.Services
             return new ApiResult<PagedResult<ProductoDto>>(200, result, "Lista de productos");
         }
 
+        public async Task<ApiResult<List<ProductoDto>>> GetAllAsync()
+        {
+            var result = await _productoRepository.GetAllAsync();
+            return new ApiResult<List<ProductoDto>>(200, result.Select(MapToDto).ToList(), "Todos los productos");
+        }
+
         public async Task<ApiResult<ProductoDto>> GetByIdAsync(long id)
         {
             var p = await _productoRepository.GetByIdAsync(id);

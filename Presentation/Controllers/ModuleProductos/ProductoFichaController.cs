@@ -101,13 +101,13 @@ namespace Presentation.Controllers.ModuleProductos
             return Ok(await _solicitudes.EnviarRecordatorioCorreoAsync(solicitudId));
         }
 
-        [HttpGet("{id:long}/historico-ingresos-abastecimiento")]
-        public async Task<ActionResult<ApiResult<PagedResult<FichaAbastecimientoIngresoHistoricoDto>>>> GetHistoricoIngresosAbastecimiento(
+        [HttpGet("{id:long}/kardex")]
+        public async Task<ActionResult<ApiResult<PagedResult<ProductoFichaKardexDto>>>> GetKardex(
             long id,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 10)
         {
-            return Ok(await _fichas.GetHistoricoIngresosAbastecimientoPagedAsync(id, page, pageSize));
+            return Ok(await _fichas.GetKardexPagedAsync(id, page, pageSize));
         }
     }
 }

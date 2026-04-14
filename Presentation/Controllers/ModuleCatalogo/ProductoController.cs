@@ -44,6 +44,12 @@ namespace Presentation.Controllers.ModuleProductos
         }
 
         [HttpGet]
+        public async Task<ActionResult<ApiResult<List<ProductoDto>>>> GetAll()
+        {
+            return Ok(await _productos.GetAllAsync());
+        }
+
+        [HttpGet("paged")]
         public async Task<ActionResult<ApiResult<PagedResult<ProductoDto>>>> GetPaged([FromQuery] PagedRequest<TextSearchFilter> query)
         {
             return Ok(await _productos.GetPagedAsync(query));

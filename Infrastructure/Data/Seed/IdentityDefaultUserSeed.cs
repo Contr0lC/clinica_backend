@@ -17,11 +17,9 @@ namespace Infrastructure.Data.Seed
             var adminRole = await context.Roles.FirstOrDefaultAsync(r => r.Nombre == "ADMIN");
             if (adminRole == null) return;
 
-            var existingUser = await userRepository.GetByEmailAsync("test@plantilla.com");
-            var existingIdentification = await userRepository.GetByIdentificationAsync("0950682401");
-            var existingNombreUsuario = await userRepository.GetByNombreUsuarioAsync("test@clinica.com");
+            var existingUser = await userRepository.GetByNombreUsuarioAsync("test@clinica.com");
 
-            if (existingUser != null || existingIdentification != null || existingNombreUsuario != null) return;
+            if (existingUser != null) return;
 
             var user = new UserEntity
             {

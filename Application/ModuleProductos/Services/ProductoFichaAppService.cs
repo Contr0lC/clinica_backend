@@ -196,18 +196,19 @@ namespace Application.ModuleProductos.Services
             return new ApiResult<List<ProductoFichaDto>>(200, dtos, "Fichas para solicitud manual");
         }
 
-        public async Task<ApiResult<PagedResult<FichaAbastecimientoIngresoHistoricoDto>>> GetHistoricoIngresosAbastecimientoPagedAsync(long fichaId, int page, int pageSize)
+        public async Task<ApiResult<PagedResult<ProductoFichaKardexDto>>> GetKardexPagedAsync(long fichaId, int page, int pageSize)
         {
             var ficha = await _fichaRepository.GetByIdAsync(fichaId);
             if (ficha == null)
                 throw new NotFoundException("Ficha de producto");
 
-            var pageResult = await _fichaRepository.GetAbastecimientoTrackingsByFichaPagedAsync(fichaId, page, pageSize);
-            var dtos = pageResult.Items.Select(t => new FichaAbastecimientoIngresoHistoricoDto
+            var pageResult = await _fichaRepository.GetAllTrackingsByFichaPagedAsync(fichaId, page, pageSize);
+            var dtos = pageResult.Items.Select(t => new ProductoFichaKardexDto
             {
                 Id = t.Id,
                 FechaOperacion = t.FechaOperacion,
                 UsuarioNombre = t.UsuarioNombre,
+                TipoOperacion = t.Operacion.ToString(),
                 Cantidad = t.Cantidad,
                 CantidadAnterior = t.CantidadAnterior,
                 CantidadNueva = t.CantidadNueva,
@@ -215,7 +216,7 @@ namespace Application.ModuleProductos.Services
                 Notas = t.Notas
             }).ToList();
 
-            var result = new PagedResult<FichaAbastecimientoIngresoHistoricoDto>
+            var result = new PagedResult<ProductoFichaKardexDto>
             {
                 Items = dtos,
                 Total = pageResult.Total,
@@ -223,7 +224,7 @@ namespace Application.ModuleProductos.Services
                 PageSize = pageResult.PageSize
             };
 
-            return new ApiResult<PagedResult<FichaAbastecimientoIngresoHistoricoDto>>(200, result, "Histórico de ingresos por abastecimiento");
+            return new ApiResult<PagedResult<ProductoFichaKardexDto>>(200, result, "Kardex de movimientos");
         }
 
         private static ProductoFichaDto MapToDto(ProductoFichaEntity ficha)
